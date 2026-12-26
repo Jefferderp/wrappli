@@ -6,4 +6,5 @@
     <string name="themed_desc">Sur l’écran d’accueil, si les icônes à thème sont activées sur le téléphone</string>
     <string name="themed_unclear">Ce logo n’est pas net en une seule couleur, l’icône garde donc ses couleurs. Vous pouvez choisir une autre icône.</string>
     <string name="themed_note_98">L’icône de l’application peut suivre les couleurs du fond d’écran (Android 13 et plus, si les icônes à thème sont activées).</string>
+    <string name="away_note_99">Une page dont le chargement a été coupé pendant que l’application n’était pas à l’écran se recharge à votre retour, au lieu d’afficher une erreur.</string>
 </resources>

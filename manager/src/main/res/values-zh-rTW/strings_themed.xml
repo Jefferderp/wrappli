@@ -6,4 +6,5 @@
     <string name="themed_desc">手機開啟主題圖示後，在主畫面上生效</string>
     <string name="themed_unclear">這個標誌以單色顯示不夠清楚，因此圖示保留原有顏色。你可以選擇其他圖示。</string>
     <string name="themed_note_98">應用程式圖示可以跟隨桌布顏色（Android 13 以上，且手機已開啟主題圖示）。</string>
+    <string name="away_note_99">應用程式不在畫面上時中斷載入的頁面，會在你返回時重新載入，而不再顯示錯誤。</string>
 </resources>

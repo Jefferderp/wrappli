@@ -6,4 +6,5 @@
     <string name="themed_desc">スマートフォンでテーマ別アイコンがオンのとき、ホーム画面に表示されます</string>
     <string name="themed_unclear">このロゴは 1 色でははっきりしないため、アイコンは元の色のままになります。別のアイコンを選べます。</string>
     <string name="themed_note_98">アプリのアイコンを壁紙の色に合わせられます（Android 13 以降、テーマ別アイコンがオンの場合）。</string>
+    <string name="away_note_99">アプリが画面に表示されていない間に読み込みが途切れたページは、戻ったときにエラーを表示せず再読み込みされます。</string>
 </resources>

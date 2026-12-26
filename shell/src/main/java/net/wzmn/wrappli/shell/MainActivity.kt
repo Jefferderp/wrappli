@@ -1529,6 +1529,7 @@ open class MainActivity : Activity(), PageFeatures {
         // A window over this page had the "now playing" card; this page still plays.
         if (media?.playing == true && !MediaService.isOf(this)) mediaWatch.control(web, "say")
         web.onResume()
+        errors.onResume()
         Extensions.inFront(popups.webView ?: web); Passwords.inFront(this, popups.webView ?: web)
         // Settings changed in Wrappli while the app was away: make the screen again with them (the
         // page and its history are kept, through onSaveInstanceState).
@@ -1562,6 +1563,7 @@ open class MainActivity : Activity(), PageFeatures {
 
     override fun onPause() {
         autoRefresh.onPause()
+        errors.onPause()
         twoTap?.reset()
         // With background play the page keeps running (and playing) when the app is left; in the
         // floating window it goes on too.

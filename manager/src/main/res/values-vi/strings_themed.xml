@@ -6,4 +6,5 @@
     <string name="themed_desc">Trên màn hình chính, khi điện thoại bật biểu tượng theo chủ đề</string>
     <string name="themed_unclear">Logo này không rõ khi chỉ có một màu, nên biểu tượng giữ màu gốc. Bạn có thể chọn biểu tượng khác.</string>
     <string name="themed_note_98">Biểu tượng ứng dụng có thể theo màu hình nền (Android 13 trở lên, khi điện thoại bật biểu tượng theo chủ đề).</string>
+    <string name="away_note_99">Trang bị ngắt tải khi ứng dụng không ở trên màn hình sẽ tải lại khi bạn quay lại, thay vì báo lỗi.</string>
 </resources>

@@ -6,4 +6,5 @@
     <string name="themed_desc">Na tela inicial, quando os ícones com tema estão ativados no telefone</string>
     <string name="themed_unclear">Este logotipo não fica claro em uma só cor, então o ícone mantém suas cores. Você pode escolher outro ícone.</string>
     <string name="themed_note_98">O ícone do app pode seguir as cores do papel de parede (Android 13 ou superior, com os ícones com tema ativados).</string>
+    <string name="away_note_99">Uma página cujo carregamento foi interrompido enquanto o app não estava na tela é recarregada quando você volta, em vez de mostrar um erro.</string>
 </resources>

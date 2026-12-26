@@ -6,4 +6,5 @@
     <string name="themed_desc">Auf dem Startbildschirm, wenn Symbole im Design auf dem Smartphone aktiviert sind</string>
     <string name="themed_unclear">Dieses Logo ist in einer Farbe nicht klar erkennbar, daher behält das Symbol seine Farben. Du kannst ein anderes Symbol wählen.</string>
     <string name="themed_note_98">Das App-Symbol kann den Farben des Hintergrundbilds folgen (ab Android 13, wenn Symbole im Design aktiviert sind).</string>
+    <string name="away_note_99">Eine Seite, deren Laden abbrach, während die App nicht auf dem Bildschirm war, lädt bei der Rückkehr neu, statt einen Fehler zu zeigen.</string>
 </resources>

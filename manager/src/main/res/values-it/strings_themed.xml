@@ -6,4 +6,5 @@
     <string name="themed_desc">Nella schermata Home, se le icone a tema sono attive sul telefono</string>
     <string name="themed_unclear">Questo logo non è chiaro in un solo colore, quindi l’icona mantiene i suoi colori. Puoi scegliere un’altra icona.</string>
     <string name="themed_note_98">L’icona dell’app può seguire i colori dello sfondo (Android 13 e successivi, se le icone a tema sono attive).</string>
+    <string name="away_note_99">Una pagina il cui caricamento si è interrotto mentre l’app non era sullo schermo si ricarica al ritorno, invece di mostrare un errore.</string>
 </resources>

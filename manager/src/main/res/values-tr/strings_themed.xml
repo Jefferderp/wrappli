@@ -6,4 +6,5 @@
     <string name="themed_desc">Telefonda temalı simgeler açıksa ana ekranda</string>
     <string name="themed_unclear">Bu logo tek renkte net değil, bu yüzden simge kendi renklerini korur. Başka bir simge seçebilirsiniz.</string>
     <string name="themed_note_98">Uygulamanın simgesi duvar kâğıdının renklerine uyabilir (Android 13 ve üzeri, telefonda temalı simgeler açıksa).</string>
+    <string name="away_note_99">Uygulama ekranda değilken yüklenmesi kesilen sayfa, geri döndüğünüzde hata göstermek yerine yeniden yüklenir.</string>
 </resources>
