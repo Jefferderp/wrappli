@@ -280,7 +280,7 @@ class ShellLinkProvider : ContentProvider() {
             AppStore.save(ctx, record)
         }
         // Every picture it saw, for "Icons from the site" (signed in, it may see others than Wrappli).
-        AppStore.saveIconRefs(ctx, caller, meta.icons)
+        AppStore.saveIconRefs(ctx, caller, meta.icons + meta.monochrome)
         // Only a picture shaped like an icon: a site with no icon but its share picture would offer that banner.
         var icon = extras.getByteArray("icon")?.takeIf { it.size <= 1024 * 1024 }?.let(Icons::normalize)?.takeIf(SiteFetcher::iconShaped)
         var iconUrl = extras.getString("iconUrl")?.takeIf { icon != null }

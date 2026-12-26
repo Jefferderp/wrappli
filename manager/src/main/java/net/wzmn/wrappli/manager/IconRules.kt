@@ -31,7 +31,8 @@ object IconRules {
         val score: Int by lazy { score(this) }
     }
 
-    enum class Kind { MANIFEST, APPLE, LINK, SHARE }
+    /** [MONO]: a one-color silhouette, only for the user to choose. */
+    enum class Kind { MANIFEST, APPLE, LINK, SHARE, MONO }
 
     private const val A = 256
 
@@ -61,14 +62,14 @@ object IconRules {
     }
 
     /**
-     * Higher is better; below 0 not a square picture at all. A picture really made for Android first; then, from 128
+     * Higher is better; below 0 not a square picture at all, or one never taken by itself. A picture really made for Android first; then, from 128
      * pixels, the site's manifest, Apple's icon and a share picture, opaque squares before others; under 128, the largest.
      */
     fun score(c: Choice): Int {
-        if (!isSquare(c.png)) return -1
+        if (c.kind == Kind.MONO || !isSquare(c.png)) return -1
         val s = c.side
         if (c.maskable && reallyMaskable(c.png)) return 100_000 + s
-        val k = when (c.kind) { Kind.MANIFEST -> 3; Kind.APPLE -> 2; Kind.LINK -> 1; Kind.SHARE -> 0 }
+        val k = when (c.kind) { Kind.MANIFEST -> 3; Kind.APPLE -> 2; Kind.LINK -> 1; else -> 0 }
         if (s < SiteFetcher.SMALL_ICON) return s * 10 + k
         val opaque = pixels(c.png)?.p?.all { (it ushr 24) > 250 } == true
         return 20_000 + k * 1000 + (if (opaque) 500 else 0) + min(s, 499)

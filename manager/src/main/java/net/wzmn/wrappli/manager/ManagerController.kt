@@ -1052,11 +1052,14 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
         if (into.asked) return
         into.asked = true
         into.looking = true
+        fun add(found: List<IconRules.Choice>) {
+            into.list = (into.list + found).distinctBy { java.util.Arrays.hashCode(it.png) }.sortedByDescending { it.score }
+        }
         scope.launch {
             val found = runCatching {
-                SiteFetcher.iconChoices(ctx, url, pkg?.let { withContext(Dispatchers.IO) { AppStore.iconRefs(ctx, it) } }.orEmpty())
+                SiteFetcher.iconChoices(ctx, url, pkg?.let { withContext(Dispatchers.IO) { AppStore.iconRefs(ctx, it) } }.orEmpty(), ::add)
             }.onFailure { android.util.Log.w("Wrappli", "site icons: $it") }.getOrDefault(emptyList())
-            into.list = (into.list + found).distinctBy { java.util.Arrays.hashCode(it.png) }.sortedByDescending { it.score }
+            add(found)
             into.looking = false
         }
     }

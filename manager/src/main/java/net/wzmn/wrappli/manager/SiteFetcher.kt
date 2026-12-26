@@ -118,14 +118,16 @@ object SiteFetcher {
         net.wzmn.wrappli.webmanifest.IconSource.MANIFEST -> IconRules.Kind.MANIFEST
         net.wzmn.wrappli.webmanifest.IconSource.APPLE_TOUCH -> IconRules.Kind.APPLE
         net.wzmn.wrappli.webmanifest.IconSource.SHARE_IMAGE -> IconRules.Kind.SHARE
+        net.wzmn.wrappli.webmanifest.IconSource.MONOCHROME -> IconRules.Kind.MONO
         else -> IconRules.Kind.LINK
     }
 
     /**
      * The site's pictures as Wrappli sees them, as a phone and as a computer (for "Icons from the site"), plus [also]
-     * (addresses the app reported, seen signed in). Each read once; those that cannot be read are left out.
+     * (addresses the app reported, seen signed in). Each read once; those that cannot be read are left out. [onFirst] gets
+     * the pictures Android reads itself, before the SVG ones, which a hidden WebView draws one after another.
      */
-    suspend fun iconChoices(context: Context, url: String, also: List<net.wzmn.wrappli.webmanifest.IconRef> = emptyList()): List<IconRules.Choice> {
+    suspend fun iconChoices(context: Context, url: String, also: List<net.wzmn.wrappli.webmanifest.IconRef> = emptyList(), onFirst: (List<IconRules.Choice>) -> Unit = {}): List<IconRules.Choice> {
         val engine = WebSettings.getDefaultUserAgent(context)
         val refs = LinkedHashMap<String, net.wzmn.wrappli.webmanifest.IconRef>()
         also.forEach { refs[it.url] = it }
@@ -134,17 +136,25 @@ object SiteFetcher {
                 page = { withContext(Dispatchers.IO) { runCatching { get(context, url, ua, MAX_HTML, page = true) }.getOrNull() } },
                 file = { u, max, manifest -> withContext(Dispatchers.IO) { runCatching { get(context, u, ua, max, manifest = manifest)?.second }.getOrNull() } },
             )
-            runCatching { readSite(context, url, source) }.getOrNull()?.takeIf { !it.away && !it.blocked }?.meta?.icons?.forEach { refs.putIfAbsent(it.url, it) }
+            runCatching { readSite(context, url, source) }.getOrNull()?.takeIf { !it.away && !it.blocked }?.meta?.let { it.icons + it.monochrome }?.forEach { refs.putIfAbsent(it.url, it) }
         }
         val ua = net.wzmn.wrappli.webmanifest.UserAgents.desktopLike(engine)
-        return kotlinx.coroutines.coroutineScope {
-            refs.values.filter { it.decodable }.take(16).map { icon ->
+        fun mono(i: net.wzmn.wrappli.webmanifest.IconRef) = i.source == net.wzmn.wrappli.webmanifest.IconSource.MONOCHROME
+        val (plain, svg) = refs.values.partition { it.decodable }
+        val first = kotlinx.coroutines.coroutineScope {
+            (plain.filterNot(::mono).take(16) + plain.filter(::mono).take(2)).map { icon ->
                 async(Dispatchers.IO) {
                     runCatching { get(context, icon.url, ua, MAX_ICON)?.second }.getOrNull()?.let(Icons::normalize)
                         ?.let { IconRules.Choice(icon.url, it, icon.maskable, kindOf(icon.source)) }
                 }
             }.mapNotNull { it.await() }
         }
+        if (svg.isNotEmpty()) onFirst(first)
+        val drawn = (svg.filterNot(::mono).take(3) + svg.filter(::mono).take(1)).mapNotNull { icon ->
+            runCatching { WebIconRasterizer.rasterize(context, icon.url) }.getOrNull()?.let { withContext(Dispatchers.Default) { Icons.normalize(it) } }
+                ?.let { IconRules.Choice(icon.url, it, icon.maskable, kindOf(icon.source)) }
+        }
+        return (first + drawn)
             // The same picture at two addresses once; the best first.
             .distinctBy { java.util.Arrays.hashCode(it.png) }
             .sortedByDescending { it.score }

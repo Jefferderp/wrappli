@@ -2487,9 +2487,16 @@ internal fun InstallPermissionDialog(c: ManagerController) {
 private fun SiteIconRow(choices: SiteIconChoices, current: ByteArray?, onPick: (IconRules.Choice) -> Unit) {
     val list = choices.list
     if (list.size < 2 && !choices.looking) return
-    SectionLabel(stringResource(R.string.main_site_icons))
+    // The spinner stands next to the words, always in sight: at the end of the row it was scrolled out of the screen.
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        SectionLabel(stringResource(R.string.main_site_icons))
+        if (choices.looking && list.isNotEmpty()) CircularProgressIndicator(Modifier.padding(top = 8.dp).size(16.dp), strokeWidth = 2.dp)
+    }
     if (list.isEmpty()) {
-        Text(stringResource(R.string.main_site_icons_looking), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+            Text(stringResource(R.string.main_site_icons_looking), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         return
     }
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -2508,9 +2515,6 @@ private fun SiteIconRow(choices: SiteIconChoices, current: ByteArray?, onPick: (
                 AppIcon(preview, 56)
                 Text("${ch.side} px", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-        }
-        if (choices.looking) Box(Modifier.size(56.dp), contentAlignment = Alignment.Center) {
-            androidx.compose.material3.CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
         }
     }
 }
