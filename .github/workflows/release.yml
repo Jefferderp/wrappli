@@ -102,7 +102,8 @@ jobs:
             --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false \
             --out wrappli.apk unsigned/manager-release-unsigned.apk
           "$tools/zipalign" -c -P 16 4 wrappli.apk
-          "$tools/apksigner" verify --verbose --print-certs wrappli.apk > certs
+          # Check API 24 as well, or apksigner skips v2 for this API 29+ app.
+          "$tools/apksigner" verify --min-sdk-version 24 --verbose --print-certs wrappli.apk > certs
           grep -F 'Verified using v2 scheme (APK Signature Scheme v2): true' certs
           grep -F 'Verified using v3 scheme (APK Signature Scheme v3): true' certs
           grep -F 'certificate SHA-256 digest: 127c8dab7c140668681151fc2e90cef443dd0e986fc766a25f930cb7eff063e5' certs
