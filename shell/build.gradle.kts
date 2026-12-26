@@ -5,6 +5,7 @@ plugins {
 android {
     // Android 13+ lists the app's languages in its per-app language setting.
     androidResources { generateLocaleConfig = true }
+    testOptions.unitTests.isIncludeAndroidResources = true
     // Class names live under this namespace and are never rewritten.
     namespace = "net.wzmn.wrappli.shell"
     compileSdk {
@@ -52,4 +53,6 @@ dependencies {
     implementation(libs.swiperefresh)
     // Client hints (navigator.userAgentData, Sec-CH-UA): the "Android WebView" brand -> Chromium.
     implementation(libs.webkit)
+    testImplementation(libs.junit)
+    testImplementation("org.robolectric:robolectric:4.18.1")
 }

@@ -9,7 +9,6 @@ import android.media.AudioRecord
 import android.media.MediaRecorder
 import android.os.Handler
 import android.os.Looper
-import android.os.SystemClock
 import android.util.Base64
 import android.view.Gravity
 import android.view.ViewGroup
@@ -23,16 +22,16 @@ import net.wzmn.wrappli.webmanifest.HttpMicPolicy
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
 
-/** Foreground, one-shot audio only. No page-provided URL, persistent grants or evaluateJavascript. */
+/** Foreground audio only. SitePermissions owns grants; WebView supplies the origin. */
 internal class HttpMic(
     private val activity: Activity,
     private val web: WebView,
     private val permissions: SitePermissions,
     private val config: () -> ShellConfig,
 ) {
-    private class Request(val origin: String, val reply: JavaScriptReplyProxy, val followUp: Boolean) {
+    private class Request(val origin: String, val reply: JavaScriptReplyProxy) {
         var approved = false
-        var started = 0L
+        var started = false
         @Volatile var stopped = false
         val outstanding = AtomicInteger()
     }
@@ -42,7 +41,7 @@ internal class HttpMic(
     private var androidRequest: Request? = null
     private var prompt: AlertDialog? = null
     private var indicator: Button? = null
-    private var probe: Request? = null
+
     private val ui = Handler(Looper.getMainLooper())
 
     fun install() {
@@ -67,29 +66,21 @@ internal class HttpMic(
         if (!resumed || !web.isShown || activity.isDestroyed || activity.isFinishing || activity.isInPictureInPictureMode) return null
         val cfg = config()
         return HttpMicPolicy.origin(source, web.url, true, cfg.plainHttp, cfg.permissionAllowed("microphone"))
-            ?.takeUnless { permissions.microphoneBlocked(it) }
     }
 
-    private fun ask(source: String, reply: JavaScriptReplyProxy) {
+    private fun allowed(r: Request) = origin(r.origin) == r.origin && permissions.microphoneGranted(r.origin)
+
+    internal fun ask(source: String, reply: JavaScriptReplyProxy) {
         val site = origin(source)
         if (site == null || pending != null || androidRequest != null || !web.hasWindowFocus()) {
             runCatching { reply.postMessage("NotAllowedError") }
             return
         }
-        val last = probe
-        probe = null
-        val follow = last != null && last.reply === reply && last.origin == site &&
-            SystemClock.elapsedRealtime() - last.started < 2000 && holdsMic()
-        val r = Request(site, reply, follow)
+        val r = Request(site, reply)
         pending = r
-        if (follow) { approve(r); return }
-        prompt = AlertDialog.Builder(activity)
-            .setTitle(R.string.http_mic_title)
-            .setMessage(activity.getString(R.string.http_mic_prompt, site))
-            .setPositiveButton(R.string.perm_once) { _, _ -> approve(r) }
-            .setNegativeButton(android.R.string.cancel) { _, _ -> finish(r, "NotAllowedError") }
-            .setOnCancelListener { finish(r, "NotAllowedError") }
-            .show().also { it.getButton(AlertDialog.BUTTON_POSITIVE).filterTouchesWhenObscured = true }
+        prompt = permissions.askHttpMicrophone(site) { granted ->
+            if (granted) approve(r) else finish(r, "NotAllowedError")
+        }
     }
 
     private fun holdsMic() = activity.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
@@ -97,7 +88,7 @@ internal class HttpMic(
     private fun approve(r: Request) {
         if (pending !== r) return
         prompt = null
-        if (origin(r.origin) == null) { reset(); return }
+        if (!allowed(r)) { reset(); return }
         r.approved = true
         if (!holdsMic()) {
             androidRequest = r
@@ -116,16 +107,15 @@ internal class HttpMic(
     fun resume() { resumed = true; focused() }
     fun pause() {
         resumed = false
-        probe = null
         if (androidRequest == null) reset()
     }
 
     // Permission activities may deliver their result before onResume/window focus.
     fun focused() {
         val r = pending ?: return
-        if (!resumed || !web.hasWindowFocus() || !r.approved || androidRequest != null || r.started != 0L) return
-        if (!holdsMic() || origin(r.origin) == null) { reset(); return }
-        r.started = SystemClock.elapsedRealtime()
+        if (!resumed || !web.hasWindowFocus() || !r.approved || androidRequest != null || r.started) return
+        if (!holdsMic() || !allowed(r)) { reset(); return }
+        r.started = true
         val root = activity.window.decorView as FrameLayout
         indicator = Button(activity).apply {
             setText(R.string.http_mic_stop)
@@ -141,7 +131,6 @@ internal class HttpMic(
     }
 
     fun reset() {
-        probe = null
         pending?.let { finish(it, "AbortError") }
     }
 
@@ -151,11 +140,7 @@ internal class HttpMic(
         pending = null
         prompt?.dismiss(); prompt = null
         indicator?.let { (it.parent as? ViewGroup)?.removeView(it) }; indicator = null
-        // Some sites probe, stop immediately, then acquire again to start MediaRecorder.
-        if (error == null && !r.followUp && r.started != 0L && SystemClock.elapsedRealtime() - r.started < 750) {
-            probe = r
-            ui.postDelayed({ if (probe === r) probe = null }, 2000)
-        }
+
         if (error != null) runCatching { r.reply.postMessage(error) }
     }
 
@@ -185,7 +170,7 @@ internal class HttpMic(
                 val data = ":" + Base64.encodeToString(frame, 0, n, Base64.NO_WRAP)
                 ui.post {
                     if (pending === r) {
-                        if (origin(r.origin) == null || !holdsMic()) reset()
+                        if (!allowed(r) || !holdsMic()) reset()
                         else runCatching { r.reply.postMessage(data) }.onFailure { reset() }
                     }
                 }

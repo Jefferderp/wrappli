@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import subprocess
 from urllib.request import Request, urlopen
 
 START = '2026-12-25T21:59:58Z'  # upstream v0.1.14-beta.1
@@ -36,8 +37,28 @@ def pending(upstream, fork):
         return tag, r['prerelease']
 
 
+def fork_update(upstream, fork, build):
+    # Only rebuild the last published base, never silently merge a newer release.
+    versions = [(int(n), base) for r in fork
+                for base, sep, n in [r['tag_name'].rpartition('-fork.')]
+                if sep and n.isdecimal()]
+    last, base = max(versions)
+    if build <= last:
+        return None
+    rows = [r for r in upstream if r['tag_name'] == base]
+    if not rows:
+        raise ValueError('Current fork base is no longer published')
+    return pending(rows, [])
+
+
 if __name__ == '__main__':
-    item = pending(releases('arikw/wrappli'), releases('Jefferderp/wrappli'))
+    upstream = releases('arikw/wrappli')
+    fork = releases('Jefferderp/wrappli')
+    if os.getenv('FORK_UPDATE') == 'true':
+        build = int(subprocess.check_output(['git', 'rev-list', '--count', 'HEAD']))
+        item = fork_update(upstream, fork, build)
+    else:
+        item = pending(upstream, fork)
     if item:
         tag, beta = item
         print(tag, 'pre-release' if beta else 'stable')

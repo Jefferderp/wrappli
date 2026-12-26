@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: '27 */6 * * *'
   workflow_dispatch:
+    inputs:
+      fork_update:
+        description: Release new fork commits against the current upstream version
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency: wrappli-release
@@ -24,6 +29,7 @@ jobs:
       - id: next
         env:
           GH_TOKEN: ${{ github.token }}
+          FORK_UPDATE: ${{ inputs.fork_update }}
         run: python3 .github/next-release.py
       - id: sync
         if: steps.next.outputs.upstream != ''
@@ -56,7 +62,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$SHA"
           export JAVA_HOME="$JAVA_HOME_21_X64"
           ./gradlew --no-daemon --max-workers=3 -Pwrappli.versionCode="${TAG##*.}" -Pwrappli.versionName="${TAG#v}" \
-            :webmanifest:test :apkengine:test :manager:testDebugUnitTest :manager:assembleRelease
+            :webmanifest:test :apkengine:test :shell:testDebugUnitTest :manager:testDebugUnitTest :manager:assembleRelease
           unzip -p manager/build/outputs/apk/release/manager-release-unsigned.apk assets/template.apk > "$RUNNER_TEMP/template.apk"
           unzip -p "$RUNNER_TEMP/template.apk" assets/http-mic.js | cmp - shell/src/main/assets/http-mic.js
           npm install --no-save --ignore-scripts playwright-core@1.66.1
@@ -150,4 +156,4 @@ jobs:
           if [[ "$BETA" == true ]]; then flag=--prerelease; fi
           gh release create "$TAG" "$RUNNER_TEMP/release/wrappli.apk" "$RUNNER_TEMP/release/SHA256SUMS" \
             --repo "$GITHUB_REPOSITORY" --target "$SHA" "$flag" --title "Wrappli $TAG — unofficial fork, reduced security" \
-            --notes "**CUSTOM FORK — REDUCED SECURITY.** HTTP pages can request microphone access with consent. Network attackers can alter the page or intercept audio sent over HTTP. Prefer HTTPS. Same package (net.wzmn.wrappli), different signing key. Back up your manager and signing key before uninstalling official Wrappli. Based on https://github.com/arikw/wrappli/releases/tag/$UPSTREAM."
+            --notes "**CUSTOM FORK — REDUCED SECURITY.** Rebuild existing web apps. Choose **Allow on every visit** to let an HTTP site use the microphone without repeated confirmation. Revoke under Site permissions. Network attackers can alter the page or intercept audio sent over HTTP. Prefer HTTPS. Same package (net.wzmn.wrappli), different signing key. Back up your manager and signing key before uninstalling official Wrappli. Based on https://github.com/arikw/wrappli/releases/tag/$UPSTREAM."

@@ -1,5 +1,5 @@
 <resources>
     <string name="http_mic_title" translatable="false">Allow microphone on an insecure page?</string>
-    <string name="http_mic_prompt" translatable="false">%1$s\n\nHTTP is not encrypted. Someone on the network could change this page or intercept audio it sends. Allow only if you trust this site and network. Use Stop mic to end capture.</string>
+    <string name="http_mic_prompt" translatable="false">%1$s&lt;br&gt;&lt;br&gt;HTTP is not encrypted. Someone on the network could change this page or intercept audio it sends. While allowed, this site can start recording without asking again. Use Stop mic to end capture.</string>
     <string name="http_mic_stop" translatable="false">Stop mic</string>
 </resources>

@@ -38,7 +38,17 @@ class SitePermissions(private val activity: Activity, private val config: ShellC
     private var pendingKinds: List<Kind> = emptyList()
     private var pendingResult: ((Set<Kind>) -> Unit)? = null
 
-    fun microphoneBlocked(origin: String): Boolean = prefs.getString(key(origin, Kind.MICROPHONE), null) == DENY
+    private fun decision(origin: String, kind: Kind): String? {
+        if (!config.permissionAllowed(kind.key)) return DENY
+        val id = key(origin, kind)
+        return prefs.getString(id, null) ?: if (id in thisTime) ALLOW else null
+    }
+
+    internal fun microphoneGranted(origin: String) = decision(origin, Kind.MICROPHONE) == ALLOW
+
+    // HttpMic owns its Android request so it can recheck navigation and focus on resume.
+    internal fun askHttpMicrophone(origin: String, done: (Boolean) -> Unit): AlertDialog? =
+        choose(origin, listOf(Kind.MICROPHONE), httpMic = true) { done(Kind.MICROPHONE in it) }
 
     /** From [android.webkit.WebChromeClient.onPermissionRequest]. */
     fun onRequest(request: PermissionRequest) {
@@ -72,39 +82,47 @@ class SitePermissions(private val activity: Activity, private val config: ShellC
     }
 
     private fun decide(origin: String, kinds: List<Kind>, done: (Set<Kind>) -> Unit) {
+        choose(origin, kinds) { withAndroid(it, done) }
+    }
+
+    private fun choose(origin: String, kinds: List<Kind>, httpMic: Boolean = false, done: (Set<Kind>) -> Unit): AlertDialog? {
         val allowed = mutableSetOf<Kind>()
         val ask = mutableListOf<Kind>()
         for (k in kinds) {
-            when {
-                !config.permissionAllowed(k.key) -> Unit // turned off for this app in Wrappli
-                prefs.getString(key(origin, k), null) == DENY -> Unit
-                prefs.getString(key(origin, k), null) == ALLOW || key(origin, k) in thisTime -> allowed += k
+            when (decision(origin, k)) {
+                DENY -> Unit
+                ALLOW -> allowed += k
                 else -> ask += k
             }
         }
-        if (ask.isEmpty()) { withAndroid(allowed, done); return }
-        val host = Uri.parse(origin).host ?: origin
-        val names = ask.joinToString(" " + activity.getString(R.string.perm_and) + " ") { activity.getString(it.label) }
-        val own = host.equals(config.startUrl.host, true)
-        val message = activity.getString(R.string.perm_question, Html.escapeHtml(host), names) +
-            if (own) "" else "<br><br>" + activity.getString(R.string.perm_other_site, Html.escapeHtml(config.startUrl.host ?: ""))
+        if (ask.isEmpty()) { done(allowed); return null }
+        val message = if (httpMic) {
+            activity.getString(R.string.http_mic_prompt, Html.escapeHtml(origin))
+        } else {
+            val host = Uri.parse(origin).host ?: origin
+            val names = ask.joinToString(" " + activity.getString(R.string.perm_and) + " ") { activity.getString(it.label) }
+            val own = host.equals(config.startUrl.host, true)
+            activity.getString(R.string.perm_question, Html.escapeHtml(host), names) +
+                if (own) "" else "<br><br>" + activity.getString(R.string.perm_other_site, Html.escapeHtml(config.startUrl.host ?: ""))
+        }
+        val title = if (httpMic) R.string.http_mic_title else null
         // Closing it without choosing (outside, Back) refuses this time only; nothing is kept.
         // Notifications arrive when the app is closed, so "this time" means nothing for them.
         val onceMeansSomething = ask.any { it != Kind.NOTIFICATIONS }
-        ChoiceDialog.show(activity, null, message, listOfNotNull(
+        return ChoiceDialog.show(activity, title, message, listOfNotNull(
             ChoiceDialog.Choice(if (onceMeansSomething) R.string.perm_always else R.string.perm_allow) {
                 prefs.edit().apply { ask.forEach { putString(key(origin, it), ALLOW) } }.apply()
-                withAndroid(allowed + ask, done)
+                done(allowed + ask)
             },
             ChoiceDialog.Choice(R.string.perm_once) {
                 ask.forEach { thisTime += key(origin, it) }
-                withAndroid(allowed + ask, done)
+                done(allowed + ask)
             }.takeIf { onceMeansSomething },
             ChoiceDialog.Choice(R.string.perm_never) {
                 prefs.edit().apply { ask.forEach { putString(key(origin, it), DENY) } }.apply()
-                withAndroid(allowed, done)
+                done(allowed)
             },
-        )) { withAndroid(allowed, done) }
+        )) { done(allowed) }.also { if (httpMic) it.window?.decorView?.filterTouchesWhenObscured = true }
     }
 
     /** Asks Android for what the site may have but the app does not hold yet. */
@@ -150,7 +168,8 @@ class SitePermissions(private val activity: Activity, private val config: ShellC
             val (origin, kindKey) = e.key.split('|', limit = 2).let { it[0] to it.getOrElse(1) { "" } }
             val kind = Kind.entries.firstOrNull { it.key == kindKey }?.let { activity.getString(it.label) } ?: kindKey
             val state = activity.getString(if (e.value == ALLOW) R.string.perm_state_allowed else R.string.perm_state_blocked)
-            "${Uri.parse(origin).host ?: origin}: $kind, $state"
+            val site = if (kindKey == Kind.MICROPHONE.key) origin else Uri.parse(origin).host ?: origin
+            "$site: $kind, $state"
         }
         val dateFormat = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM)
         val certLabels = certs.map { c ->

@@ -7,7 +7,7 @@
 
 [Download this fork](https://github.com/Jefferderp/wrappli/releases) · [HTTP microphone setup and limitations](HTTP-MIC.md) · [Official project](https://github.com/arikw/wrappli)
 
-**Modified December 2026:** The HTTP microphone bridge requires native confirmation and Android microphone permission. It does not enable camera access or make HTTP secure. Rebuild existing web apps to use it. The manager checks this fork for updates, not upstream.
+**Modified December 2026:** The HTTP microphone bridge uses Wrappli’s site permissions and Android microphone permission. **Allow on every visit** lets that HTTP origin start recording again without a prompt, even if the page has been tampered with. It does not enable camera access or make HTTP secure. Rebuild existing web apps to use it. The manager checks this fork for updates, not upstream.
 
 <img src="docs/images/cover.webp" width="100%" alt="Wrappli: any website as its own Android app">
 
