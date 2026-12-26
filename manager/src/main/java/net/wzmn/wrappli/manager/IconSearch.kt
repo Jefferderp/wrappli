@@ -59,17 +59,26 @@ import java.io.File
 import java.io.IOException
 
 /**
- * Icons by name from two public collections: Dashboard Icons (Apache-2.0, in color) and Simple Icons (CC0, one color),
- * both through jsDelivr, the address they give for it. Only when the user asks. The lists of names are downloaded and
+ * Icons by name from public collections: Dashboard Icons (Apache-2.0) and selfh.st/icons (CC BY 4.0), in color, Simple Icons
+ * (CC0) and Material Design Icons (Apache-2.0), one color; all through jsDelivr. Only when the user asks. The lists of names are downloaded and
  * searched on the phone, so what is typed goes nowhere; the pictures shown are then fetched one by one.
  */
 object IconSearch {
-    /** [title]: the name shown; [url]: its picture; [color]: the brand's color, for a one-color drawing (Simple Icons), else null. */
-    data class Found(val title: String, val url: String, val color: Int?)
+    /**
+     * [title]: the name shown; [url]: its picture; [color]: the brand's color, for a one-color drawing, else null;
+     * [filled]: the drawing in white (or black) on the whole icon in that color, instead of in the color on nothing.
+     */
+    data class Found(val source: String, val title: String, val url: String, val color: Int?, val filled: Boolean = false)
 
     private const val DASHBOARD = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons"
     private const val SIMPLE = "https://cdn.jsdelivr.net/npm/simple-icons"
+    private const val SELFHST = "https://cdn.jsdelivr.net/gh/selfhst/icons"
+    private const val MATERIAL = "https://cdn.jsdelivr.net/npm/@mdi/svg@7"
+
+    /** For a symbol that is no brand's. */
+    private const val PLAIN_COLOR = 0xff455a64.toInt()
     private const val MAX_LIST = 6 * 1024 * 1024
+    private const val FILLED_SIZE = 0.56f
     private const val KEEP_MS = 7 * 24 * 3600_000L
     private const val EACH = 12
 
@@ -92,28 +101,53 @@ object IconSearch {
 
     internal fun dashboard(json: String): List<Found> =
         (Json.parseObject(json)["png"] as? List<*>).orEmpty().filterIsInstance<String>().filter { it.endsWith(".png") }
-            .map { Found(it.removeSuffix(".png"), "$DASHBOARD/png/$it", null) }
+            .map { Found("Dashboard Icons", it.removeSuffix(".png"), "$DASHBOARD/png/$it", null) }
 
     internal fun simple(json: String): List<Found> {
         val v = Json.parse(json)
         return ((v as? List<*>) ?: ((v as? Map<*, *>)?.get("icons") as? List<*>)).orEmpty().mapNotNull { i ->
             val o = i as? Map<*, *> ?: return@mapNotNull null
-            val slug = (o["slug"] as? String)?.takeIf { s -> s.isNotEmpty() && s.all { it.isLetterOrDigit() || it == '_' || it == '-' } } ?: return@mapNotNull null
+            val slug = (o["slug"] as? String)?.takeIf(::plainName) ?: return@mapNotNull null
             val color = (o["hex"] as? String)?.toIntOrNull(16) ?: 0
-            Found(o["title"] as? String ?: slug, "$SIMPLE/icons/$slug.svg", 0xff000000.toInt() or color)
+            Found("Simple Icons", o["title"] as? String ?: slug, "$SIMPLE/icons/$slug.svg", 0xff000000.toInt() or color)
+        }
+    }
+
+    internal fun selfhst(json: String): List<Found> = (Json.parse(json) as? List<*>).orEmpty().mapNotNull { i ->
+        val o = i as? Map<*, *> ?: return@mapNotNull null
+        val name = (o["Reference"] as? String)?.takeIf { plainName(it) && o["PNG"] == "Yes" } ?: return@mapNotNull null
+        Found("selfh.st/icons", o["Name"] as? String ?: name, "$SELFHST/png/$name.png", null)
+    }
+
+    internal fun material(json: String): List<Found> = (Json.parse(json) as? List<*>).orEmpty().mapNotNull { i ->
+        val name = ((i as? Map<*, *>)?.get("name") as? String)?.takeIf(::plainName) ?: return@mapNotNull null
+        Found("Material Design Icons", name, "$MATERIAL/svg/$name.svg", PLAIN_COLOR, filled = true)
+    }
+
+    private fun plainName(s: String) = s.isNotEmpty() && s.all { it.isLetterOrDigit() || it == '_' || it == '-' }
+
+    /** A brand's drawing is offered both ways; a Material one takes the brand's color where Simple Icons knows it. */
+    internal fun variants(found: List<Found>, brands: Map<String, Int>): List<Found> = found.flatMap { f ->
+        when {
+            f.color == null -> listOf(f)
+            f.filled -> listOf(f.copy(color = brands[key(f.title)] ?: f.color))
+            else -> listOf(f.copy(filled = true), f)
         }
     }
 
     /**
      * The pictures for the first of [names] that has any, with that name; the closest first, colored ones before drawings.
-     * @throws IOException when neither list could be had.
+     * @throws IOException when none of the lists could be had.
      */
     suspend fun search(ctx: Context, names: List<String>): Pair<String, List<Found>>? = withContext(Dispatchers.IO) {
         val all = entries(ctx)
         for (name in names) {
             val q = key(name)
             val hits = all.flatMap { l -> l.mapNotNull { e -> rank(e.key, q)?.let { it to e.found } }.sortedBy { it.first }.take(EACH).map { it.second } }
-            if (hits.isNotEmpty()) return@withContext name to hits
+            if (hits.isNotEmpty()) {
+                val brands = all.flatten().filter { it.found.color != null && !it.found.filled }.associate { it.key to it.found.color!! }
+                return@withContext name to variants(hits, brands)
+            }
         }
         null
     }
@@ -123,11 +157,13 @@ object IconSearch {
         val read = coroutineScope {
             val a = async { list(ctx, "dashboard", "$DASHBOARD/tree.json", ::dashboard) }
             val b = async { list(ctx, "simple", "$SIMPLE/data/simple-icons.json", ::simple) }
-            listOf(a.await(), b.await())
+            val c = async { list(ctx, "selfhst", "$SELFHST/index.json", ::selfhst) }
+            val d = async { list(ctx, "material", "$MATERIAL/meta.json", ::material) }
+            listOf(a.await(), c.await(), b.await(), d.await())
         }
         if (read.all { it == null }) throw IOException("icon lists not read")
         val l = read.map { r -> r.orEmpty().map { Entry(it, key(it.title)) } }
-        // One of the two missing: used now, asked for again next time.
+        // One of them missing: used now, asked for again next time.
         if (read.none { it == null }) lists = System.currentTimeMillis() to l
         return l
     }
@@ -147,20 +183,22 @@ object IconSearch {
     suspend fun picture(ctx: Context, f: Found): ByteArray? = pictures.withPermit {
         withContext(Dispatchers.IO) {
             val bytes = SiteFetcher.file(ctx, f.url, 2 * 1024 * 1024) ?: return@withContext null
-            runCatching { if (f.color != null) draw(bytes.decodeToString(), f.color) else Icons.normalize(bytes) }
+            runCatching { if (f.color != null) draw(bytes.decodeToString(), f.color, f.filled) else Icons.normalize(bytes) }
                 .onFailure { Log.w("Wrappli", "icon ${f.url}: $it") }.getOrNull()
         }
     }
 
-    /** A Simple Icons drawing (one path on a 24 by 24 square, the collection's rule) in [color], on nothing. */
-    private fun draw(svg: String, color: Int): ByteArray? {
+    /** A drawing of one path on a 24 by 24 square (the rule of both one-color collections), in [color] or on it. */
+    private fun draw(svg: String, color: Int, filled: Boolean): ByteArray? {
         val data = Regex("""<path[^>]*\sd="([^"]+)"""").find(svg)?.groupValues?.get(1) ?: return null
         val path = PathParser().parsePathString(plainPath(data)).toPath().asAndroidPath()
         val side = 512
         val b = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
         val c = Canvas(b)
         c.scale(side / 24f, side / 24f)
-        c.drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color })
+        if (filled) { c.drawColor(color); c.scale(FILLED_SIZE, FILLED_SIZE, 12f, 12f) }
+        val ink = if (!filled) color else if (android.graphics.Color.luminance(color) > 0.6f) android.graphics.Color.BLACK else android.graphics.Color.WHITE
+        c.drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = ink })
         return java.io.ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
     }
 
@@ -273,11 +311,10 @@ internal fun IconSearchPart(label: String, url: String, current: ByteArray?, onP
         val list = found
         if (failed) Text(stringResource(R.string.iconsearch_failed), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
         else if (list != null && list.isEmpty()) Text(stringResource(R.string.iconsearch_none), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (!list.isNullOrEmpty()) for ((source, part) in listOf("Dashboard Icons" to list.filter { it.color == null }, "Simple Icons" to list.filter { it.color != null })) {
-            if (part.isEmpty()) continue
+        if (!list.isNullOrEmpty()) for ((source, part) in list.groupBy { it.source }) {
             Text(source, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (f in part) key(f.url) { FoundIcon(f, current, onPick) }
+                for (f in part) key(f.url, f.filled) { FoundIcon(f, current, onPick) }
             }
         }
     }

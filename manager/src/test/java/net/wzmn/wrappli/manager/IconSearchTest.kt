@@ -18,7 +18,7 @@ class IconSearchTest {
         val d = IconSearch.dashboard("""{"png":["spotify.png","notes.txt"],"svg":["spotify.svg"]}""")
         assertEquals(listOf("https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/spotify.png"), d.map { it.url })
         val s = IconSearch.simple("""[{"title":"Node.js","slug":"nodedotjs","hex":"5FA04E"},{"title":"Bad","slug":"../x","hex":"0"}]""")
-        assertEquals(listOf(IconSearch.Found("Node.js", "https://cdn.jsdelivr.net/npm/simple-icons/icons/nodedotjs.svg", 0xff5FA04E.toInt())), s)
+        assertEquals(listOf(IconSearch.Found("Simple Icons", "Node.js", "https://cdn.jsdelivr.net/npm/simple-icons/icons/nodedotjs.svg", 0xff5FA04E.toInt())), s)
     }
 
     @Test fun firstNamesAreTheAppsAndItsSites() {
@@ -36,5 +36,16 @@ class IconSearchTest {
     @Test
     fun anArcsFlagsMayHaveNoSpaceAfterThem() {
         assertEquals("M 1.0 1.0 a .077 .077 0 0 0 -.0785 -.037 a 1 1 0 0 1 .5 .5 ", IconSearch.plainPath("M1 1a.077.077 0 00-.0785-.037 1 1 0 01.5.5"))
+    }
+
+    @Test
+    fun aBrandsDrawingIsOfferedBothWaysAndGivesItsColorToOthers() {
+        val m = IconSearch.material("""[{"name":"facebook","tags":[]},{"name":"home"},{"name":"../x"}]""")
+        assertEquals(listOf("facebook", "home"), m.map { it.title })
+        val s = IconSearch.simple("""[{"title":"Facebook","slug":"facebook","hex":"0866FF"}]""")
+        assertEquals(listOf(true, false), IconSearch.variants(s, emptyMap()).map { it.filled })
+        val blue = 0xff0866ff.toInt()
+        assertEquals(listOf(true, false), IconSearch.variants(m, mapOf("facebook" to blue)).map { it.color == blue })
+        assertEquals(1, IconSearch.selfhst("""[{"Name":"Spotify","Reference":"spotify","PNG":"Yes"},{"Name":"A","Reference":"a","PNG":"No"}]""").size)
     }
 }
