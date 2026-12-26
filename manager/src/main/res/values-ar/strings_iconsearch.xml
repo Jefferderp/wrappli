@@ -4,5 +4,4 @@
     <string name="iconsearch_label">اسم موقع أو علامة تجارية</string>
     <string name="iconsearch_none">لم يتم العثور على أيقونات بهذا الاسم.</string>
     <string name="iconsearch_failed">تعذّر الوصول إلى مجموعات الأيقونات. تحقق من الاتصال وحاول مرة أخرى.</string>
-    <string name="iconsearch_note">يجري البحث على هاتفك. لا يُنزَّل سوى قوائم الأسماء والأيقونات المعروضة، من cdn.jsdelivr.net. الشعارات ملك لأصحابها.</string>
 </resources>

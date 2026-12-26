@@ -4,5 +4,4 @@
     <string name="iconsearch_label">Name einer Website oder Marke</string>
     <string name="iconsearch_none">Keine Symbole zu diesem Namen gefunden.</string>
     <string name="iconsearch_failed">Die Symbolsammlungen sind nicht erreichbar. Prüfe die Verbindung und versuche es erneut.</string>
-    <string name="iconsearch_note">Die Suche läuft auf deinem Gerät. Nur die Namenslisten und die angezeigten Symbole werden heruntergeladen, von cdn.jsdelivr.net. Die Logos gehören ihren Inhabern.</string>
 </resources>

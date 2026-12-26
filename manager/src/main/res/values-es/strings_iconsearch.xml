@@ -4,5 +4,4 @@
     <string name="iconsearch_label">Nombre de un sitio o una marca</string>
     <string name="iconsearch_none">No se encontraron iconos con este nombre.</string>
     <string name="iconsearch_failed">No se pudo acceder a las colecciones de iconos. Comprueba la conexión e inténtalo de nuevo.</string>
-    <string name="iconsearch_note">La búsqueda se hace en tu teléfono. Solo se descargan las listas de nombres y los iconos mostrados, desde cdn.jsdelivr.net. Los logotipos pertenecen a sus propietarios.</string>
 </resources>

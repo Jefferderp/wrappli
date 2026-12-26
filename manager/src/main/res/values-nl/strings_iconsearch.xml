@@ -4,5 +4,4 @@
     <string name="iconsearch_label">Naam van een site of merk</string>
     <string name="iconsearch_none">Geen pictogrammen gevonden voor deze naam.</string>
     <string name="iconsearch_failed">De pictogramverzamelingen zijn niet bereikbaar. Controleer de verbinding en probeer het opnieuw.</string>
-    <string name="iconsearch_note">Het zoeken gebeurt op je telefoon. Alleen de namenlijsten en de getoonde pictogrammen worden gedownload, van cdn.jsdelivr.net. De logo’s zijn van hun eigenaren.</string>
 </resources>

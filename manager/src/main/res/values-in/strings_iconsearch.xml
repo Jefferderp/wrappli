@@ -4,5 +4,4 @@
     <string name="iconsearch_label">Nama situs atau merek</string>
     <string name="iconsearch_none">Tidak ada ikon dengan nama ini.</string>
     <string name="iconsearch_failed">Koleksi ikon tidak dapat dijangkau. Periksa koneksi dan coba lagi.</string>
-    <string name="iconsearch_note">Pencarian berjalan di ponsel Anda. Hanya daftar nama dan ikon yang ditampilkan yang diunduh, dari cdn.jsdelivr.net. Logo adalah milik pemiliknya.</string>
 </resources>

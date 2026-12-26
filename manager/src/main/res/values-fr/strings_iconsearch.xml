@@ -4,5 +4,4 @@
     <string name="iconsearch_label">Nom d’un site ou d’une marque</string>
     <string name="iconsearch_none">Aucune icône trouvée pour ce nom.</string>
     <string name="iconsearch_failed">Impossible d’accéder aux collections d’icônes. Vérifiez la connexion et réessayez.</string>
-    <string name="iconsearch_note">La recherche se fait sur votre téléphone. Seules les listes de noms et les icônes affichées sont téléchargées, depuis cdn.jsdelivr.net. Les logos appartiennent à leurs propriétaires.</string>
 </resources>

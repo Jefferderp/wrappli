@@ -4,5 +4,4 @@
     <string name="iconsearch_label">Site veya marka adı</string>
     <string name="iconsearch_none">Bu adla simge bulunamadı.</string>
     <string name="iconsearch_failed">Simge koleksiyonlarına ulaşılamadı. Bağlantıyı kontrol edip yeniden deneyin.</string>
-    <string name="iconsearch_note">Arama telefonunuzda yapılır. Yalnızca ad listeleri ve gösterilen simgeler cdn.jsdelivr.net üzerinden indirilir. Logolar sahiplerine aittir.</string>
 </resources>

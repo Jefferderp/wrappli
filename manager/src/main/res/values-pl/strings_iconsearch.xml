@@ -4,5 +4,4 @@
     <string name="iconsearch_label">Nazwa strony lub marki</string>
     <string name="iconsearch_none">Nie znaleziono ikon o tej nazwie.</string>
     <string name="iconsearch_failed">Nie można połączyć się ze zbiorami ikon. Sprawdź połączenie i spróbuj ponownie.</string>
-    <string name="iconsearch_note">Wyszukiwanie odbywa się na telefonie. Pobierane są tylko listy nazw i wyświetlane ikony, z cdn.jsdelivr.net. Loga należą do ich właścicieli.</string>
 </resources>

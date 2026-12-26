@@ -4,5 +4,4 @@
     <string name="iconsearch_label">שם של אתר או מותג</string>
     <string name="iconsearch_none">לא נמצאו אייקונים בשם הזה.</string>
     <string name="iconsearch_failed">לא הצלחנו להגיע למאגרי האייקונים. כדאי לבדוק את החיבור ולנסות שוב.</string>
-    <string name="iconsearch_note">החיפוש נעשה בטלפון. רק רשימות השמות והאייקונים שמוצגים יורדים מהרשת, מ-cdn.jsdelivr.net. הלוגואים שייכים לבעליהם.</string>
 </resources>

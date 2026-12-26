@@ -26,4 +26,15 @@ class IconSearchTest {
         assertEquals(listOf("Spotify"), IconSearch.firstNames("Spotify", "https://open.spotify.com/"))
         assertEquals(listOf("Home"), IconSearch.firstNames("Home", "https://192.168.1.5:8080/"))
     }
+
+    @Test
+    fun aMoveAfterAClosedShapeStartsFromThatShapesBeginning() {
+        assertEquals("M 2.0 3.0 h 5 v 5 Z M 3.0 4.0 l 1 1 ", IconSearch.plainPath("M2 3h5v5zm1 1 1 1"))
+        assertEquals("M 2.0 3.0 h 5 Z M 2.0 3.0 l 1 1 ", IconSearch.plainPath("M2,3h5zl1,1"))
+    }
+
+    @Test
+    fun anArcsFlagsMayHaveNoSpaceAfterThem() {
+        assertEquals("M 1.0 1.0 a .077 .077 0 0 0 -.0785 -.037 a 1 1 0 0 1 .5 .5 ", IconSearch.plainPath("M1 1a.077.077 0 00-.0785-.037 1 1 0 01.5.5"))
+    }
 }

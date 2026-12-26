@@ -4,5 +4,4 @@
     <string name="iconsearch_label">Название сайта или бренда</string>
     <string name="iconsearch_none">Значков с таким названием не найдено.</string>
     <string name="iconsearch_failed">Не удалось подключиться к коллекциям значков. Проверьте соединение и повторите попытку.</string>
-    <string name="iconsearch_note">Поиск выполняется на телефоне. Загружаются только списки названий и показанные значки, с cdn.jsdelivr.net. Логотипы принадлежат их владельцам.</string>
 </resources>

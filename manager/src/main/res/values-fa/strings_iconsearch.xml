@@ -4,5 +4,4 @@
     <string name="iconsearch_label">نام سایت یا برند</string>
     <string name="iconsearch_none">آیکونی با این نام پیدا نشد.</string>
     <string name="iconsearch_failed">دسترسی به مجموعه‌های آیکون ممکن نشد. اتصال را بررسی کنید و دوباره تلاش کنید.</string>
-    <string name="iconsearch_note">جستجو در گوشی شما انجام می‌شود. فقط فهرست نام‌ها و آیکون‌های نمایش‌داده‌شده از cdn.jsdelivr.net دانلود می‌شوند. لوگوها متعلق به صاحبانشان هستند.</string>
 </resources>

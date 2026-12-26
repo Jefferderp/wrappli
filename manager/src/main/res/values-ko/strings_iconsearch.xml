@@ -4,5 +4,4 @@
     <string name="iconsearch_label">사이트 또는 브랜드 이름</string>
     <string name="iconsearch_none">이 이름의 아이콘을 찾지 못했습니다.</string>
     <string name="iconsearch_failed">아이콘 모음에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.</string>
-    <string name="iconsearch_note">검색은 휴대전화에서 이루어집니다. 이름 목록과 표시되는 아이콘만 cdn.jsdelivr.net에서 다운로드됩니다. 로고의 권리는 각 소유자에게 있습니다.</string>
 </resources>

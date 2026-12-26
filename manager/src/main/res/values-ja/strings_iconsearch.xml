@@ -4,5 +4,4 @@
     <string name="iconsearch_label">サイトまたはブランドの名前</string>
     <string name="iconsearch_none">この名前のアイコンは見つかりませんでした。</string>
     <string name="iconsearch_failed">アイコン集に接続できませんでした。接続を確認して、もう一度お試しください。</string>
-    <string name="iconsearch_note">検索はスマートフォン内で行われます。ダウンロードされるのは名前の一覧と表示されるアイコンだけです（cdn.jsdelivr.net）。ロゴの権利は各所有者にあります。</string>
 </resources>

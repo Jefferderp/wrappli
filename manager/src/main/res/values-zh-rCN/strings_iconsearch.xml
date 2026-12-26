@@ -4,5 +4,4 @@
     <string name="iconsearch_label">网站或品牌名称</string>
     <string name="iconsearch_none">没有找到该名称的图标。</string>
     <string name="iconsearch_failed">无法连接图标库。请检查网络后重试。</string>
-    <string name="iconsearch_note">搜索在您的手机上进行。只会从 cdn.jsdelivr.net 下载名称列表和所显示的图标。徽标归其所有者所有。</string>
 </resources>

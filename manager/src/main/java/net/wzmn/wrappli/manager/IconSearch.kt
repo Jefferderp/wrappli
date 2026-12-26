@@ -155,13 +155,62 @@ object IconSearch {
     /** A Simple Icons drawing (one path on a 24 by 24 square, the collection's rule) in [color], on nothing. */
     private fun draw(svg: String, color: Int): ByteArray? {
         val data = Regex("""<path[^>]*\sd="([^"]+)"""").find(svg)?.groupValues?.get(1) ?: return null
-        val path = PathParser().parsePathString(data).toPath().asAndroidPath()
+        val path = PathParser().parsePathString(plainPath(data)).toPath().asAndroidPath()
         val side = 512
         val b = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
         val c = Canvas(b)
         c.scale(side / 24f, side / 24f)
         c.drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color })
         return java.io.ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+    }
+
+    private val PATH_ARGS = mapOf('M' to 2, 'L' to 2, 'H' to 1, 'V' to 1, 'C' to 6, 'S' to 4, 'Q' to 4, 'T' to 2, 'A' to 7, 'Z' to 0)
+    private val PATH_NUMBER = Regex("""[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?""")
+
+    /**
+     * An SVG path written out in full, for a parser that gets two short forms wrong: a move relative to a shape just closed
+     * (it starts from that shape's beginning, not its last point), and an arc's two flags written with no space after them.
+     */
+    internal fun plainPath(d: String): String {
+        val out = StringBuilder()
+        var i = 0
+        var cmd = ' '
+        var x = 0.0; var y = 0.0
+        var startX = 0.0; var startY = 0.0
+        var closed = false
+        fun skip() { while (i < d.length && (d[i].isWhitespace() || d[i] == ',')) i++ }
+        while (true) {
+            skip()
+            if (i >= d.length) break
+            if (d[i].isLetter()) cmd = d[i++]
+            else if (cmd == 'm') cmd = 'l' else if (cmd == 'M') cmd = 'L'
+            val up = cmd.uppercaseChar()
+            val count = PATH_ARGS[up] ?: break
+            if (up == 'Z') { out.append("Z "); x = startX; y = startY; closed = true; cmd = ' '; continue }
+            val a = ArrayList<String>(count)
+            while (a.size < count) {
+                skip()
+                if (up == 'A' && (a.size == 3 || a.size == 4)) { a += (d.getOrNull(i) ?: return out.toString()).toString(); i++; continue }
+                val n = PATH_NUMBER.matchAt(d, i) ?: return out.toString()
+                a += n.value
+                i = n.range.last + 1
+            }
+            val rel = cmd.isLowerCase()
+            val fromX = if (rel) x else 0.0
+            val fromY = if (rel) y else 0.0
+            if (up == 'M') {
+                x = fromX + a[0].toDouble(); y = fromY + a[1].toDouble()
+                startX = x; startY = y
+                out.append("M $x $y ")
+            } else {
+                if (closed) out.append("M $x $y ")
+                out.append(cmd).append(' ').append(a.joinToString(" ")).append(' ')
+                if (up != 'V') x = fromX + a[if (up == 'H') 0 else count - 2].toDouble()
+                if (up != 'H') y = fromY + a[count - 1].toDouble()
+            }
+            closed = false
+        }
+        return out.toString()
     }
 
     /** What to look for before the user types: the app's name, then its site's ("open.spotify.com" → spotify). */
@@ -231,7 +280,6 @@ internal fun IconSearchPart(label: String, url: String, current: ByteArray?, onP
                 for (f in part) key(f.url) { FoundIcon(f, current, onPick) }
             }
         }
-        Text(stringResource(R.string.iconsearch_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
