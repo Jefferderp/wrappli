@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="themed_regular">Normal</string>
-    <string name="themed_themed">Im Design</string>
-    <string name="themed_switch">Symbol im Design des Smartphones</string>
-    <string name="themed_desc">Auf dem Startbildschirm, wenn Symbole im Design auf dem Smartphone aktiviert sind</string>
-    <string name="themed_unclear">Dieses Logo ist in einer Farbe nicht klar erkennbar, daher behält das Symbol seine Farben. Du kannst ein anderes Symbol wählen.</string>
-    <string name="themed_note_98">Das App-Symbol kann den Farben des Hintergrundbilds folgen (ab Android 13, wenn Symbole im Design aktiviert sind).</string>
+    <string name="themed_regular">Originalfarben</string>
+    <string name="themed_themed">Farben des Hintergrundbilds</string>
+    <string name="themed_unclear">In einer Farbe nicht klar erkennbar</string>
+    <string name="themed_note_98">Das App-Symbol kann die Farben des Hintergrundbilds haben: in den Einstellungen der App, beim Symbol.</string>
     <string name="away_note_99">Eine Seite, deren Laden abbrach, während die App nicht auf dem Bildschirm war, lädt bei der Rückkehr neu, statt einen Fehler zu zeigen.</string>
 </resources>

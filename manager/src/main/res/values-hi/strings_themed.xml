@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="themed_regular">सामान्य</string>
-    <string name="themed_themed">थीम के अनुसार</string>
-    <string name="themed_switch">थीम के अनुसार आइकॉन</string>
-    <string name="themed_desc">होम स्क्रीन पर, जब फ़ोन में थीम वाले आइकॉन चालू हों</string>
-    <string name="themed_unclear">यह लोगो एक रंग में साफ़ नहीं दिखता, इसलिए आइकॉन अपने रंग रखता है। आप दूसरा आइकॉन चुन सकते हैं।</string>
-    <string name="themed_note_98">ऐप का आइकॉन वॉलपेपर के रंगों के अनुसार हो सकता है (Android 13 और ऊपर, जब फ़ोन में थीम वाले आइकॉन चालू हों)।</string>
+    <string name="themed_regular">मूल रंग</string>
+    <string name="themed_themed">वॉलपेपर के रंग</string>
+    <string name="themed_unclear">एक रंग में साफ़ नहीं</string>
+    <string name="themed_note_98">ऐप का आइकॉन वॉलपेपर के रंगों में हो सकता है: ऐप की सेटिंग में, आइकॉन पर।</string>
     <string name="away_note_99">ऐप स्क्रीन पर न होने के दौरान जिस पेज का लोड होना रुक गया, वह लौटने पर फिर से लोड होता है, त्रुटि नहीं दिखाता।</string>
 </resources>

@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="themed_regular">Regular</string>
-    <string name="themed_themed">Themed</string>
-    <string name="themed_switch">Themed icon</string>
-    <string name="themed_desc">On the home screen, when themed icons are on in the phone</string>
-    <string name="themed_unclear">This logo is not clear in one color, so the icon keeps its own colors. You can choose another icon.</string>
-    <string name="themed_note_98">The app\'s icon can follow the wallpaper\'s colors (Android 13 and up, when themed icons are on in the phone).</string>
+    <string name="themed_regular">Original colors</string>
+    <string name="themed_themed">Wallpaper colors</string>
+    <string name="themed_unclear">Not clear in one color</string>
+    <string name="themed_note_98">An app\'s icon can be in the wallpaper\'s colors: Settings → App details → Icon.</string>
     <string name="away_note_99">A page whose loading was cut off while the app was not on the screen loads again when you come back, instead of showing an error.</string>
 </resources>

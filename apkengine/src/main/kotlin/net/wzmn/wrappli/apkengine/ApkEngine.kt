@@ -44,6 +44,8 @@ class LauncherIcon(
     val foregroundPng: ByteArray, val backgroundPng: ByteArray,
     /** The logo in one color, for launchers that paint icons in the wallpaper's colors; null: they keep the icon's own. */
     val monochromePng: ByteArray? = null,
+    /** The app's icon is [monochromePng] in the wallpaper's colors everywhere, whatever the launcher does. */
+    val alwaysWallpaper: Boolean = false,
 )
 
 /**
@@ -76,6 +78,8 @@ object ApkEngine {
     const val ICON_MONOCHROME = "ic_launcher_monochrome"
     private const val ICON = "ic_launcher"
     private const val ICON_THEMED = "ic_launcher_themed"
+    private const val ICON_PLATE = "icon_plate"
+    private const val ICON_WALLPAPER = "ic_launcher_wallpaper"
     const val MIN_SDK = 29
     const val SPLASH_ICON_BACKGROUND = "splash_icon_background"
 
@@ -105,7 +109,7 @@ object ApkEngine {
                 for (path in drawablePaths(table, ICON_BACKGROUND)) replacements[path] = icon.backgroundPng
                 icon.monochromePng?.let { png ->
                     for (path in drawablePaths(table, ICON_MONOCHROME)) replacements[path] = png
-                    val themed = zip.getInputStream(zip.getEntry(resourcePaths(table, "mipmap", ICON_THEMED).single())).readBytes()
+                    val themed = zip.getInputStream(zip.getEntry(resourcePaths(table, "mipmap", if (icon.alwaysWallpaper) ICON_WALLPAPER else ICON_THEMED).single())).readBytes()
                     for (path in resourcePaths(table, "mipmap", ICON)) replacements[path] = themed
                 }
             }
@@ -119,6 +123,13 @@ object ApkEngine {
             spec.splashIconBackground?.let { color ->
                 val entry = table.getLocalResource("color", SPLASH_ICON_BACKGROUND) ?: error("template has no color/$SPLASH_ICON_BACKGROUND")
                 for (e in entry.iterator().asSequence().toList()) e.setValueAsRaw(ValueType.COLOR_ARGB8, color)
+                replacements[TABLE_ENTRY] = table.bytes
+            }
+            // The plate behind the logo there too, following the wallpaper as the icon does.
+            if (spec.icon?.alwaysWallpaper == true && spec.icon.monochromePng != null) {
+                val plate = table.getLocalResource("color", ICON_PLATE) ?: error("template has no color/$ICON_PLATE")
+                val entry = table.getLocalResource("color", SPLASH_ICON_BACKGROUND) ?: error("template has no color/$SPLASH_ICON_BACKGROUND")
+                for (e in entry.iterator().asSequence().toList()) e.setValueAsReference(plate.resourceId)
                 replacements[TABLE_ENTRY] = table.bytes
             }
             out.outputStream().buffered().use { os ->

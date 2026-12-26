@@ -20,13 +20,13 @@ import kotlin.math.max
 import kotlin.math.sin
 
 /**
- * The icon in one color, which Android (13 and up, when its themed icons are on) paints in the wallpaper's colors: the logo cut
+ * The icon in the wallpaper's colors, chosen in Wrappli or painted so by the launcher (Android 13 and up): the logo cut
  * out of the launcher icon where it differs from the color around it. Parts closed inside the logo that stand out from it by
  * lightness (a play sign) are cut out of it too.
  */
 object ThemedIcon {
-    /** Whether launchers on this Android can show it. */
-    val supported: Boolean get() = Build.VERSION.SDK_INT >= 33
+    /** Android gives the wallpaper's colors from 12 on. */
+    val supported: Boolean get() = Build.VERSION.SDK_INT >= 31
 
     /** [png]: the one-color layer, as large as the icon's other layers; [clear]: the logo should be recognized by it. */
     class Shape(val png: ByteArray, val clear: Boolean)
@@ -59,6 +59,19 @@ object ThemedIcon {
             colorFilter = PorterDuffColorFilter(ink, PorterDuff.Mode.SRC_IN)
         })
         return out
+    }
+
+    /** [icon] as the app shows it: with [wallpaper] its logo in the wallpaper's colors of now, else as it is. */
+    fun shown(ctx: Context, icon: LauncherIcon, wallpaper: Boolean): LauncherIcon {
+        if (!wallpaper || !supported) return icon
+        val layer = runCatching { of(icon) }.getOrNull()?.let { BitmapFactory.decodeByteArray(it.png, 0, it.png.size) } ?: return icon
+        val (plate, ink) = colors(ctx)
+        fun png(draw: (Canvas) -> Unit): ByteArray {
+            val b = Bitmap.createBitmap(N, N, Bitmap.Config.ARGB_8888)
+            draw(Canvas(b))
+            return ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+        }
+        return LauncherIcon(png { it.drawBitmap(layer, 0f, 0f, Paint().apply { colorFilter = PorterDuffColorFilter(ink, PorterDuff.Mode.SRC_IN) }) }, png { it.drawColor(plate) })
     }
 
     /** Plate and shape, as Android's own launcher takes them. The phone's own light or dark, not Wrappli's: it is about the home screen. */

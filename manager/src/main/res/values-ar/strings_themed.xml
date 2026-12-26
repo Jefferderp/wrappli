@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="themed_regular">عادي</string>
-    <string name="themed_themed">حسب المظهر</string>
-    <string name="themed_switch">أيقونة حسب المظهر</string>
-    <string name="themed_desc">على الشاشة الرئيسية، عند تفعيل الأيقونات حسب المظهر في الهاتف</string>
-    <string name="themed_unclear">هذا الشعار غير واضح بلون واحد، لذلك تبقى الأيقونة بألوانها. يمكنك اختيار أيقونة أخرى.</string>
-    <string name="themed_note_98">يمكن لأيقونة التطبيق أن تتبع ألوان الخلفية (أندرويد 13 وما بعده، عند تفعيل الأيقونات حسب المظهر في الهاتف).</string>
+    <string name="themed_regular">الألوان الأصلية</string>
+    <string name="themed_themed">ألوان الخلفية</string>
+    <string name="themed_unclear">غير واضحة بلون واحد</string>
+    <string name="themed_note_98">يمكن أن تكون أيقونة التطبيق بألوان الخلفية: الإعدادات ← تفاصيل التطبيق ← الأيقونة.</string>
     <string name="away_note_99">الصفحة التي انقطع تحميلها أثناء غياب التطبيق عن الشاشة تُحمَّل من جديد عند العودة، بدلاً من عرض خطأ.</string>
 </resources>

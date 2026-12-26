@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="themed_regular">常规</string>
-    <string name="themed_themed">主题</string>
-    <string name="themed_switch">主题图标</string>
-    <string name="themed_desc">手机开启主题图标后，在主屏幕上生效</string>
-    <string name="themed_unclear">此标志用单色显示不够清晰，因此图标保留原有颜色。您可以选择其他图标。</string>
-    <string name="themed_note_98">应用图标可以跟随壁纸颜色（Android 13 及以上，且手机已开启主题图标）。</string>
+    <string name="themed_regular">原始颜色</string>
+    <string name="themed_themed">壁纸颜色</string>
+    <string name="themed_unclear">单色显示不够清晰</string>
+    <string name="themed_note_98">应用图标可以使用壁纸颜色：在应用设置的图标页面。</string>
     <string name="away_note_99">应用不在屏幕上时中断加载的页面，会在您返回时重新加载，而不再显示错误。</string>
 </resources>

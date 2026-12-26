@@ -119,6 +119,19 @@ class ApkEngineTest {
         assertArrayEquals(byteArrayOf(9, 8), png)
     }
 
+    /** Always in the wallpaper's colors: the icon's own file, and Android's opening screen follows the wallpaper too. */
+    @Test fun wallpaperIconIsTheApps() {
+        val apk = File(tmp, "wallpaper.apk")
+        ApkEngine.build(template, ShellSpec(pkg, "X", 1, config, "example.com", LauncherIcon(byteArrayOf(1), byteArrayOf(2), byteArrayOf(9), alwaysWallpaper = true)), key, apk)
+        ZipFile(apk).use { z ->
+            val table = z.getInputStream(z.getEntry("resources.arsc")).use { com.reandroid.arsc.chunk.TableBlock.load(it) }
+            fun read(n: String) = z.getInputStream(z.getEntry(ApkEngine.resourcePaths(table, "mipmap", n).single())).readBytes()
+            assertArrayEquals(read("ic_launcher_wallpaper"), read("ic_launcher"))
+            val plate = table.getLocalResource("color", "icon_plate")!!.resourceId
+            assertEquals(setOf(plate), table.getLocalResource("color", ApkEngine.SPLASH_ICON_BACKGROUND)!!.iterator().asSequence().map { it.resValue.data }.toSet())
+        }
+    }
+
     /** The opening screen's icon background is a color in the resource table; the rest of the table stays as it was. */
     @Test fun splashIconBackgroundIsWritten() {
         fun splash(apk: File): Pair<Set<Int>, Int> = ZipFile(apk).use { z ->

@@ -19,7 +19,7 @@ class AppRecordJsonTest {
         packageName = "net.wzmn.wrappli.com.example.habcdef", label = "Example", startUrl = "https://example.com/start",
         scope = "https://example.com/", display = "fullscreen", themeColor = 0xff112233.toInt(), backgroundColor = 0xff445566.toInt(),
         iconMaskable = true, iconBackground = 0xff778899.toInt(), iconShape = IconShape.CIRCLE, iconScale = 1.5f,
-        iconCutout = IconCutout.AUTO, iconTint = 0xffaabbcc.toInt(), iconTintMode = IconTintMode.MULTIPLY, iconThemed = false,
+        iconCutout = IconCutout.AUTO, iconTint = 0xffaabbcc.toInt(), iconTintMode = IconTintMode.MULTIPLY, iconWallpaper = true,
         menuStyle = MenuStyle.NONE, desktop = true, plainHttp = PlainHttp.LOCAL, userAgentMode = UserAgents.MODE_CUSTOM,
         userAgentCustom = "Agent/1", blockedPermissions = setOf("camera", "location"), theme = "dark", darkenSites = true,
         backgroundPlay = true, pictureInPicture = true, videoTurn = VideoTurn.TILT, fullScreen = true, safeBrowsing = true, keepNavigationBar = true, readerAlways = true, readerLinks = false, tvLinks = false, clearOnOpen = true, otherSitesBrowser = true, otherSubdomains = true, linkExceptions = listOf(net.wzmn.wrappli.webmanifest.LinkException("*.example.com", true)), siteFiles = listOf(net.wzmn.wrappli.webmanifest.FileHandler("https://example.com/open", "image/psd", listOf("psd"), true)), openFiles = listOf("psd"), incognito = true, passkeys = true, passwords = true, passwordsAuto = true, autoRefresh = true, autoRefreshEvery = 300, autoRefreshBackground = true, autoRefreshSaver = true, autoRefreshHidden = true, headerTap = true, cameraSpace = CameraSpace.PAGE, cameraSpaceTall = true, appLock = true, appLockAfter = 60, language = "de", headerShown = false, showAddress = true,
@@ -59,7 +59,7 @@ class AppRecordJsonTest {
         assertEquals(false, plain.iconIsUsers)
         for (r in listOf(
             plain.copy(overrides = setOf(Field.ICON)), plain.copy(iconBackground = 1), plain.copy(iconShape = IconShape.CIRCLE), plain.copy(iconScale = 1.2f),
-            plain.copy(iconCutout = IconCutout.AUTO), plain.copy(iconTint = 1), plain.copy(iconThemed = true), plain.copy(iconThemed = false),
+            plain.copy(iconCutout = IconCutout.AUTO), plain.copy(iconTint = 1), plain.copy(iconWallpaper = true),
         )) assertTrue(r.toString(), r.iconIsUsers)
     }
 }

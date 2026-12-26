@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="themed_regular">Звичайний</string>
-    <string name="themed_themed">За темою</string>
-    <string name="themed_switch">Значок у кольорах теми</string>
-    <string name="themed_desc">На головному екрані, якщо на телефоні ввімкнено значки в кольорах теми</string>
-    <string name="themed_unclear">Цей логотип нерозбірливий в одному кольорі, тому значок зберігає свої кольори. Можна вибрати інший значок.</string>
-    <string name="themed_note_98">Значок застосунку може набувати кольорів шпалер (Android 13 і новіші, якщо ввімкнено значки в кольорах теми).</string>
+    <string name="themed_regular">Початкові кольори</string>
+    <string name="themed_themed">Кольори шпалер</string>
+    <string name="themed_unclear">Нерозбірливо в одному кольорі</string>
+    <string name="themed_note_98">Значок застосунку може бути в кольорах шпалер: у налаштуваннях застосунку, на екрані значка.</string>
     <string name="away_note_99">Сторінка, завантаження якої перервалося, поки застосунку не було на екрані, після повернення завантажується знову, а не показує помилку.</string>
 </resources>

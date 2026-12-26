@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="themed_regular">Normaal</string>
-    <string name="themed_themed">Met thema</string>
-    <string name="themed_switch">Icoon met thema</string>
-    <string name="themed_desc">Op het startscherm, als iconen met thema aanstaan op de telefoon</string>
-    <string name="themed_unclear">Dit logo is niet duidelijk in één kleur, dus het icoon houdt zijn eigen kleuren. Je kunt een ander icoon kiezen.</string>
-    <string name="themed_note_98">Het app-icoon kan de kleuren van de achtergrond volgen (Android 13 en hoger, als iconen met thema aanstaan).</string>
+    <string name="themed_regular">Oorspronkelijke kleuren</string>
+    <string name="themed_themed">Kleuren van de achtergrond</string>
+    <string name="themed_unclear">Niet duidelijk in één kleur</string>
+    <string name="themed_note_98">Het app-icoon kan de kleuren van de achtergrond krijgen: in de instellingen van de app, bij het icoon.</string>
     <string name="away_note_99">Een pagina waarvan het laden werd afgebroken terwijl de app niet op het scherm was, laadt opnieuw als je terugkomt, in plaats van een fout te tonen.</string>
 </resources>
