@@ -140,7 +140,7 @@ class ShellLinkProvider : ContentProvider() {
             out.putString("kind", "site")
             out.putString("id", "site")
             p.site.label?.takeIf { it != record.label && Field.LABEL !in o }?.let { out.putString("newLabel", it) }
-            val newIcon = p.site.iconUrl != record.site.iconUrl && Field.ICON !in o &&
+            val newIcon = p.site.iconUrl != record.site.iconUrl && !record.iconIsUsers &&
                 !AppStore.sameAsSiteIcon(ctx, record.packageName, AppStore.pendingIcon(ctx, record.packageName))
             out.putBoolean("newIcon", newIcon)
             // Before and after, to show (launcher previews as drawn now).
@@ -293,7 +293,7 @@ class ShellLinkProvider : ContentProvider() {
         // Looked for whenever the icon Wrappli has is small, whatever the app sent (it sends one only when it read
         // one); not for an icon the user chose, which the site's are never offered in place of.
         val have = if (icon != null) maxOf(side, kept) else kept
-        if (have in 1 until SiteFetcher.SMALL_ICON && Field.ICON !in record.overrides) LargerIcons.lookLater(ctx, caller, record.startUrl, have)
+        if (have in 1 until SiteFetcher.SMALL_ICON && !record.iconIsUsers) LargerIcons.lookLater(ctx, caller, record.startUrl, have)
 
         val reported = SiteSnapshot(meta.label?.takeUnless { justHost(it, record) } ?: record.site.label, iconUrl ?: record.site.iconUrl, meta.themeColor, meta.backgroundColor)
         if (reported == record.site) return Bundle().apply { putBoolean("changed", false) }
@@ -383,7 +383,7 @@ object LargerIcons {
     private fun offer(ctx: Context, pkg: String, found: SiteFetcher.LargerIcon) {
         val r = AppStore.get(ctx, pkg) ?: return
         // An icon the user chose stays: the site's are not offered in its place.
-        if (found.url == r.site.iconUrl || Field.ICON in r.overrides || AppStore.declined(r, found.url, found.png)) return
+        if (found.url == r.site.iconUrl || r.iconIsUsers || AppStore.declined(r, found.url, found.png)) return
         val reported = r.site.copy(iconUrl = found.url)
         if (siteChanges(ctx, r, reported, AppStore.sameAsSiteIcon(ctx, pkg, found.png)).isNotEmpty()) AppStore.savePending(ctx, PendingUpdate(pkg, reported, found.maskable), found.png)
         else AppStore.save(ctx, r.copy(site = reported), siteIconPng = found.png)

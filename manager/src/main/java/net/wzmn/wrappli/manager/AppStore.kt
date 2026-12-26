@@ -238,10 +238,14 @@ data class AppRecord(
     val updatedAt: Long,
 )
 
+/** The user chose the icon or changed how it looks (its background, size, shape, colors…): the site's icons are never offered instead. */
+val AppRecord.iconIsUsers: Boolean get() = Field.ICON in overrides || iconBackground != null || iconShape != IconShape.FULL || iconScale != 1f ||
+    iconCutout != IconCutout.UNSET || iconTint != null || iconThemed != null
+
 /** The site's background color changed where it is seen: behind the icon, or as the app color. */
 fun backgroundShows(r: AppRecord, s: SiteSnapshot): Boolean =
     s.backgroundColor != null && s.backgroundColor != r.backgroundColor &&
-        (r.iconBackground == null || (r.themeColor == null && Field.COLOR !in r.overrides))
+        (!r.iconIsUsers || (r.themeColor == null && Field.COLOR !in r.overrides))
 
 /**
  * What a site report would change in the app, in words; empty = nothing visible (then it is
@@ -255,7 +259,7 @@ fun backgroundShows(r: AppRecord, s: SiteSnapshot): Boolean =
 fun siteChanges(ctx: android.content.Context, r: AppRecord, s: SiteSnapshot, sameIcon: Boolean = false): List<String> = buildList {
     val o = r.overrides
     if (s.label != null && s.label != r.label && !justHost(s.label, r) && Field.LABEL !in o) add(ctx.getString(R.string.core_change_name, s.label))
-    if (!sameIcon && s.iconUrl != r.site.iconUrl && Field.ICON !in o) add(ctx.getString(R.string.core_change_icon))
+    if (!sameIcon && s.iconUrl != r.site.iconUrl && !r.iconIsUsers) add(ctx.getString(R.string.core_change_icon))
     if (s.themeColor != null && s.themeColor != r.themeColor && Field.COLOR !in o) add(ctx.getString(R.string.core_change_color, CssColor.toHex(s.themeColor)))
     else if (backgroundShows(r, s)) add(ctx.getString(R.string.core_change_background, CssColor.toHex(s.backgroundColor!!)))
 }

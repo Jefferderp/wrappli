@@ -121,6 +121,8 @@ class Draft(val inputUrl: String) : AppSettingsState {
     var siteIconUrl: String? = null
     /** An icon the user took from elsewhere ([IconSearch]), not the site's; the icon while it is [iconPng]. */
     var pickedIcon: ByteArray? = null
+    /** One of the site's icons the user tapped, the very one already in use included: their choice from then on. */
+    var sitePicked: ByteArray? = null
     /** Filled in the background after the site was read. */
     override var extraHosts by mutableStateOf<List<String>>(emptyList())
     override var userHosts by mutableStateOf<List<String>>(emptyList())
@@ -839,7 +841,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
             if (d.fetchError == null && theme != d.siteTheme) add(Field.COLOR)
             // Another of the site's pictures, picked by the user: theirs. The site's own (seen and turned down) is
             // then never offered as a "new icon".
-            if (ownIcon || d.siteIconPng != null && d.iconPng != null && !d.iconPng.contentEquals(d.siteIconPng)) add(Field.ICON)
+            if (ownIcon || d.sitePicked != null && d.iconPng === d.sitePicked || d.siteIconPng != null && d.iconPng != null && !d.iconPng.contentEquals(d.siteIconPng)) add(Field.ICON)
         }
         val siteIconUrl = if (Field.ICON in overrides) d.siteIconUrl else d.iconUrl
         val record = AppRecord(
@@ -940,11 +942,12 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
         val r = row.record
         val o = r.overrides
         val siteIcon = AppStore.pendingIcon(ctx, u.packageName)
-        val newIcon = siteIcon.takeIf { Field.ICON !in o }
+        val newIcon = siteIcon.takeIf { !r.iconIsUsers }
         val record = r.copy(
             label = if (Field.LABEL in o) r.label else u.site.label ?: r.label,
             themeColor = if (Field.COLOR in o) r.themeColor else u.site.themeColor ?: r.themeColor,
-            backgroundColor = u.site.backgroundColor ?: r.backgroundColor,
+            // It is also behind the icon: the user's own icon stays as it is, unless the color is the app's too.
+            backgroundColor = if (r.iconIsUsers && !backgroundShows(r, u.site)) r.backgroundColor else u.site.backgroundColor ?: r.backgroundColor,
             iconMaskable = if (newIcon != null) u.iconMaskable else r.iconMaskable,
             versionCode = r.versionCode + 1,
             needsMetadata = false,
@@ -1111,6 +1114,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
         d.iconPng = c.png
         d.iconUrl = c.url
         d.iconMaskable = c.maskable
+        d.sitePicked = c.png
         updateDraftPreview(d)
     }
 
@@ -1285,6 +1289,8 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
         e.iconCutout = IconCutout.UNSET
         e.iconTintHex = ""
         e.iconTintMode = IconTintMode.FILL
+        e.iconShape = IconShape.FULL
+        e.iconThemed = null
         e.reset = setOf(Field.LABEL, Field.COLOR, Field.ICON)
         updateEditPreview(e)
     }
@@ -1802,7 +1808,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
                     // A small icon: the daily look for a larger one starts now, not when the app is first opened
                     // (it asks the app too, which may reach the site where Wrappli cannot). Not during "Update all".
                     val side = SiteFetcher.iconSide(AppStore.siteIcon(ctx, pkg))
-                    if (updateTotal == 0 && side in 1 until SiteFetcher.SMALL_ICON && Field.ICON !in r.overrides) LargerIcons.lookLater(ctx, pkg, r.startUrl, side)
+                    if (updateTotal == 0 && side in 1 until SiteFetcher.SMALL_ICON && !r.iconIsUsers) LargerIcons.lookLater(ctx, pkg, r.startUrl, side)
                 }
                 if (pkg != null && e.uninstalled) HomeScreen.disable(ctx, pkg)
                 if (e.uninstalled) {
