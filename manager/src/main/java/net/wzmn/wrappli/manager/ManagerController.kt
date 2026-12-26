@@ -1056,12 +1056,16 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
         if (into.asked) return
         into.asked = true
         into.looking = true
-        fun add(found: List<IconRules.Choice>) {
-            into.list = (into.list + found).distinctBy { java.util.Arrays.hashCode(it.png) }.sortedByDescending { it.score }
+        var all = emptyList<IconRules.Choice>()
+        suspend fun add(found: List<IconRules.Choice>) {
+            val now = (all + found).distinctBy { java.util.Arrays.hashCode(it.png) }
+            all = now
+            val shown = withContext(Dispatchers.Default) { IconRules.merged(now) }
+            if (all === now) into.list = shown
         }
         scope.launch {
             val found = runCatching {
-                SiteFetcher.iconChoices(ctx, url, pkg?.let { withContext(Dispatchers.IO) { AppStore.iconRefs(ctx, it) } }.orEmpty(), ::add)
+                SiteFetcher.iconChoices(ctx, url, pkg?.let { withContext(Dispatchers.IO) { AppStore.iconRefs(ctx, it) } }.orEmpty()) { first -> scope.launch { add(first) } }
             }.onFailure { android.util.Log.w("Wrappli", "site icons: $it") }.getOrDefault(emptyList())
             add(found)
             into.looking = false

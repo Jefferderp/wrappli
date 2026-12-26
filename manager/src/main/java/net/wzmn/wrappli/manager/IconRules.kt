@@ -29,6 +29,33 @@ object IconRules {
     class Choice(val url: String, val png: ByteArray, val maskable: Boolean, val kind: Kind) {
         val side: Int = SiteFetcher.iconSide(png)
         val score: Int by lazy { score(this) }
+
+        /** The icon it makes, as a home screen shows it, small; null when it makes none. */
+        internal val look: IntArray? by lazy {
+            runCatching {
+                Icons.launcherIcon(png, maskable, null, IconShape.FULL, userBackground = false)?.let { Icons.preview(it, LOOK) }
+                    ?.let { b -> IntArray(LOOK * LOOK).also { b.getPixels(it, 0, LOOK, 0, 0, LOOK, LOOK) } }
+            }.getOrNull()
+        }
+    }
+
+    private const val LOOK = 48
+
+    /** The same icon in several sizes is one choice: the sharpest of them, where the best of them stood. */
+    fun merged(all: List<Choice>): List<Choice> {
+        val groups = ArrayList<ArrayList<Choice>>()
+        for (c in all.sortedByDescending { it.score }) {
+            groups.firstOrNull { g -> sameLook(g[0].look, c.look) }?.add(c) ?: groups.add(arrayListOf(c))
+        }
+        return groups.map { g -> g.maxBy { it.side } }
+    }
+
+    /** Alike but for the blur of another size; a small part that differs (a badge) makes another icon. */
+    internal fun sameLook(a: IntArray?, b: IntArray?): Boolean {
+        if (a == null || b == null || a.size != b.size) return false
+        var diff = 0L
+        for (i in a.indices) diff += dist(a[i], b[i])
+        return diff < a.size * 8L
     }
 
     /** [MONO]: a one-color silhouette, only for the user to choose. */

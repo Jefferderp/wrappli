@@ -2483,12 +2483,13 @@ internal fun InstallPermissionDialog(c: ManagerController) {
 
 /**
  * "Icons from the site": each picture the site offers, drawn as the icon it would make, with its size; the one in use is
- * marked. Shown only when there is a choice (more than one picture), or while they are looked for.
+ * marked. Shown only when there is a choice, or while they are looked for.
  */
 @Composable
 private fun SiteIconRow(choices: SiteIconChoices, current: ByteArray?, onPick: (IconRules.Choice) -> Unit) {
     val list = choices.list
-    if (list.size < 2 && !choices.looking) return
+    // Nothing to choose: no picture, or only the one in use.
+    if (!choices.looking && (list.isEmpty() || list.size == 1 && current?.contentEquals(list[0].png) == true)) return
     // The spinner stands next to the words, always in sight: at the end of the row it was scrolled out of the screen.
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         SectionLabel(stringResource(R.string.main_site_icons))
