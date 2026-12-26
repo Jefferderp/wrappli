@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="themed_regular">一般</string>
+    <string name="themed_themed">主題</string>
+    <string name="themed_switch">主題圖示</string>
+    <string name="themed_desc">手機開啟主題圖示後，在主畫面上生效</string>
+    <string name="themed_unclear">這個標誌以單色顯示不夠清楚，因此圖示保留原有顏色。你可以選擇其他圖示。</string>
+    <string name="themed_note_98">應用程式圖示可以跟隨桌布顏色（Android 13 以上，且手機已開啟主題圖示）。</string>
+</resources>

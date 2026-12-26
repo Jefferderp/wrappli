@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="themed_regular">عادي</string>
+    <string name="themed_themed">حسب المظهر</string>
+    <string name="themed_switch">أيقونة حسب المظهر</string>
+    <string name="themed_desc">على الشاشة الرئيسية، عند تفعيل الأيقونات حسب المظهر في الهاتف</string>
+    <string name="themed_unclear">هذا الشعار غير واضح بلون واحد، لذلك تبقى الأيقونة بألوانها. يمكنك اختيار أيقونة أخرى.</string>
+    <string name="themed_note_98">يمكن لأيقونة التطبيق أن تتبع ألوان الخلفية (أندرويد 13 وما بعده، عند تفعيل الأيقونات حسب المظهر في الهاتف).</string>
+</resources>

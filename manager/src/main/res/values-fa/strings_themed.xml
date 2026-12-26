@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="themed_regular">معمولی</string>
+    <string name="themed_themed">هماهنگ با زمینه</string>
+    <string name="themed_switch">نماد هماهنگ با زمینه</string>
+    <string name="themed_desc">در صفحهٔ اصلی، وقتی نمادهای هماهنگ با زمینه در گوشی روشن باشد</string>
+    <string name="themed_unclear">این لوگو در یک رنگ واضح نیست، پس نماد رنگ‌های خودش را نگه می‌دارد. می‌توانید نماد دیگری انتخاب کنید.</string>
+    <string name="themed_note_98">نماد برنامه می‌تواند از رنگ‌های کاغذدیواری پیروی کند (اندروید ۱۳ به بالا، وقتی نمادهای هماهنگ با زمینه در گوشی روشن باشد).</string>
+</resources>

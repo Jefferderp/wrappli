@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="themed_regular">Biasa</string>
+    <string name="themed_themed">Bertema</string>
+    <string name="themed_switch">Ikon bertema</string>
+    <string name="themed_desc">Di layar utama, saat ikon bertema diaktifkan di ponsel</string>
+    <string name="themed_unclear">Logo ini tidak jelas dalam satu warna, jadi ikon tetap memakai warnanya sendiri. Anda bisa memilih ikon lain.</string>
+    <string name="themed_note_98">Ikon aplikasi bisa mengikuti warna wallpaper (Android 13 ke atas, saat ikon bertema diaktifkan di ponsel).</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="themed_regular">Normal</string>
+    <string name="themed_themed">Con tema</string>
+    <string name="themed_switch">Icono con tema</string>
+    <string name="themed_desc">En la pantalla de inicio, si los iconos con tema están activados en el teléfono</string>
+    <string name="themed_unclear">Este logotipo no se distingue bien en un solo color, así que el icono conserva sus colores. Puedes elegir otro icono.</string>
+    <string name="themed_note_98">El icono de la app puede seguir los colores del fondo de pantalla (Android 13 o posterior, con los iconos con tema activados).</string>
+</resources>

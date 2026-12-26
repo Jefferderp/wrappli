@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="themed_regular">Zwykła</string>
+    <string name="themed_themed">Z motywem</string>
+    <string name="themed_switch">Ikona z motywem</string>
+    <string name="themed_desc">Na ekranie głównym, gdy ikony z motywem są włączone w telefonie</string>
+    <string name="themed_unclear">To logo nie jest wyraźne w jednym kolorze, więc ikona zachowuje swoje kolory. Możesz wybrać inną ikonę.</string>
+    <string name="themed_note_98">Ikona aplikacji może przyjąć kolory tapety (Android 13 i nowsze, gdy ikony z motywem są włączone).</string>
+</resources>

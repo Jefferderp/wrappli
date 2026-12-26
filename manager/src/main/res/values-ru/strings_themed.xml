@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="themed_regular">Обычный</string>
+    <string name="themed_themed">По теме</string>
+    <string name="themed_switch">Значок в цветах темы</string>
+    <string name="themed_desc">На главном экране, если на телефоне включены значки в цветах темы</string>
+    <string name="themed_unclear">Этот логотип неразборчив в одном цвете, поэтому значок сохраняет свои цвета. Можно выбрать другой значок.</string>
+    <string name="themed_note_98">Значок приложения может принимать цвета обоев (Android 13 и новее, если включены значки в цветах темы).</string>
+</resources>

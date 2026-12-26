@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="themed_regular">Normal</string>
+    <string name="themed_themed">Temalı</string>
+    <string name="themed_switch">Temalı simge</string>
+    <string name="themed_desc">Telefonda temalı simgeler açıksa ana ekranda</string>
+    <string name="themed_unclear">Bu logo tek renkte net değil, bu yüzden simge kendi renklerini korur. Başka bir simge seçebilirsiniz.</string>
+    <string name="themed_note_98">Uygulamanın simgesi duvar kâğıdının renklerine uyabilir (Android 13 ve üzeri, telefonda temalı simgeler açıksa).</string>
+</resources>

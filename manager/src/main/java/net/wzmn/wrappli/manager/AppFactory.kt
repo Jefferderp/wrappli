@@ -46,7 +46,11 @@ object AppFactory {
         context.assets.open(TEMPLATE_ASSET).use { input -> template.outputStream().use { input.copyTo(it) } }
 
         val config = config(context, record)
-        val icon = iconPng?.let { Icons.launcherIcon(it, record.iconMaskable, record.effectiveIconBackground, record.iconShape, record.iconBackground != null, record.iconScale, record.iconCutout, record.iconTint, record.iconTintMode) }
+        val icon = iconPng?.let { Icons.launcherIcon(it, record.iconMaskable, record.effectiveIconBackground, record.iconShape, record.iconBackground != null, record.iconScale, record.iconCutout, record.iconTint, record.iconTintMode) }?.let { i ->
+            // The one-color picture for themed icons: when the logo is clear in it, or the user said so; false: never.
+            val shape = if (record.iconThemed == false) null else runCatching { ThemedIcon.of(i) }.getOrNull()
+            if (shape == null || !(record.iconThemed ?: shape.clear)) i else net.wzmn.wrappli.apkengine.LauncherIcon(i.foregroundPng, i.backgroundPng, shape.png)
+        }
         val spec = ShellSpec(
             packageName = record.packageName,
             label = record.label,

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="themed_regular">Thường</string>
+    <string name="themed_themed">Theo chủ đề</string>
+    <string name="themed_switch">Biểu tượng theo chủ đề</string>
+    <string name="themed_desc">Trên màn hình chính, khi điện thoại bật biểu tượng theo chủ đề</string>
+    <string name="themed_unclear">Logo này không rõ khi chỉ có một màu, nên biểu tượng giữ màu gốc. Bạn có thể chọn biểu tượng khác.</string>
+    <string name="themed_note_98">Biểu tượng ứng dụng có thể theo màu hình nền (Android 13 trở lên, khi điện thoại bật biểu tượng theo chủ đề).</string>
+</resources>

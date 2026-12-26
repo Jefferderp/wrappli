@@ -104,6 +104,9 @@ interface AppSettingsState {
     var openFiles: List<String>
 }
 
+/** The icon as themed icons show it ([ThemedIcon]); [clear]: its logo is recognized that way. */
+class ThemedPreview(val picture: Bitmap, val clear: Boolean)
+
 /** "Icons from the site": the pictures found, while they are looked for. */
 class SiteIconChoices {
     var list by mutableStateOf<List<IconRules.Choice>>(emptyList())
@@ -170,6 +173,8 @@ class Draft(val inputUrl: String) : AppSettingsState {
     var iconCutout by mutableStateOf(IconCutout.UNSET)
     var iconTintHex by mutableStateOf("")
     var iconTintMode by mutableStateOf(IconTintMode.FILL)
+    var iconThemed by mutableStateOf<Boolean?>(null)
+    var themed by mutableStateOf<ThemedPreview?>(null)
     var menuStyle by mutableStateOf(MenuStyle.HEADER)
     override var desktop by mutableStateOf(false)
     override var linkHandlers by mutableStateOf<List<LinkHandler>>(emptyList())
@@ -238,6 +243,8 @@ class EditState(record0: AppRecord, icon: ByteArray?, val copiedFrom: String? = 
     var iconCutout by mutableStateOf(record.iconCutout)
     var iconTintHex by mutableStateOf(record.iconTint?.let(CssColor::toHex).orEmpty())
     var iconTintMode by mutableStateOf(record.iconTintMode)
+    var iconThemed by mutableStateOf(record.iconThemed)
+    var themed by mutableStateOf<ThemedPreview?>(null)
     var menuStyle by mutableStateOf(record.menuStyle)
     override var desktop by mutableStateOf(record.desktop)
     override var plainHttp by mutableStateOf(record.plainHttp)
@@ -544,7 +551,17 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
 
     /** As the launcher will show it; without an icon, the template's own (what the app gets then). */
     private fun iconPreview(png: ByteArray?, maskable: Boolean, bg: Int?, shape: String = IconShape.FULL, userBackground: Boolean = true, scale: Float = 1f, cutout: String = IconCutout.UNSET, tint: Int? = null, tintMode: String = IconTintMode.FILL): Bitmap? =
-        (png?.let { Icons.launcherIcon(it, maskable, bg, shape, userBackground, scale, cutout, tint, tintMode) } ?: AppFactory.placeholderIcon(ctx))?.let { Icons.preview(it) }
+        iconLayers(png, maskable, bg, shape, userBackground, scale, cutout, tint, tintMode)?.let { Icons.preview(it) }
+
+    private fun iconLayers(png: ByteArray?, maskable: Boolean, bg: Int?, shape: String, userBackground: Boolean, scale: Float, cutout: String, tint: Int?, tintMode: String) =
+        png?.let { Icons.launcherIcon(it, maskable, bg, shape, userBackground, scale, cutout, tint, tintMode) } ?: AppFactory.placeholderIcon(ctx)
+
+    /** [layers] in the wallpaper's colors; null where this Android has no themed icons, or there is no logo to draw. */
+    fun themedPreview(layers: net.wzmn.wrappli.apkengine.LauncherIcon?, px: Int = 192): ThemedPreview? {
+        if (layers == null || !ThemedIcon.supported) return null
+        val shape = runCatching { ThemedIcon.of(layers) }.onFailure { android.util.Log.w("Wrappli", "themed icon: $it") }.getOrNull() ?: return null
+        return ThemedIcon.preview(ctx, shape, px)?.let { ThemedPreview(it, shape.clear) }
+    }
 
     // ---- a shared link ----
 
@@ -777,7 +794,11 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
         val cut = d.iconCutout
         val tint = CssColor.parse(d.iconTintHex)
         val tintMode = d.iconTintMode
-        scope.launch { d.preview = withContext(Dispatchers.Default) { iconPreview(png, maskable, bg, shape, d.iconBgHex.isNotEmpty(), k, cut, tint, tintMode) } }
+        scope.launch {
+            val layers = withContext(Dispatchers.Default) { iconLayers(png, maskable, bg, shape, d.iconBgHex.isNotEmpty(), k, cut, tint, tintMode) }
+            d.preview = layers?.let { withContext(Dispatchers.Default) { Icons.preview(it) } }
+            d.themed = withContext(Dispatchers.Default) { themedPreview(layers) }
+        }
     }
 
     fun createFromDraft() {
@@ -837,6 +858,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
             iconCutout = d.iconCutout,
             iconTint = CssColor.parse(d.iconTintHex),
             iconTintMode = d.iconTintMode,
+            iconThemed = d.iconThemed,
             menuStyle = d.menuStyle,
             desktop = d.desktop,
             linkHandlers = d.linkHandlers,
@@ -1002,7 +1024,11 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
         val cut = e.iconCutout
         val tint = CssColor.parse(e.iconTintHex)
         val tintMode = e.iconTintMode
-        scope.launch { e.preview = withContext(Dispatchers.Default) { iconPreview(png, maskable, bg, shape, e.iconBgHex.isNotEmpty(), k, cut, tint, tintMode) } }
+        scope.launch {
+            val layers = withContext(Dispatchers.Default) { iconLayers(png, maskable, bg, shape, e.iconBgHex.isNotEmpty(), k, cut, tint, tintMode) }
+            e.preview = layers?.let { withContext(Dispatchers.Default) { Icons.preview(it) } }
+            e.themed = withContext(Dispatchers.Default) { themedPreview(layers) }
+        }
     }
 
     /** An image the user picked; any format Android decodes. */
@@ -1228,6 +1254,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
         e.iconCutout = r.iconCutout
         e.iconTintHex = r.iconTint?.let(CssColor::toHex).orEmpty()
         e.iconTintMode = r.iconTintMode
+        e.iconThemed = r.iconThemed
         e.linkHandlers = r.linkHandlers
         e.plainHttp = r.plainHttp
         e.reset = e.reset.filter { it == Field.COLOR }.toSet()
@@ -1299,6 +1326,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
             },
             iconTint = CssColor.parse(e.iconTintHex),
             iconTintMode = e.iconTintMode,
+            iconThemed = e.iconThemed,
             menuStyle = e.menuStyle,
             desktop = e.desktop,
             plainHttp = e.plainHttp,
@@ -1397,7 +1425,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
         if (!Uri.parse(record.startUrl).host.equals(Uri.parse(r.startUrl).host, ignoreCase = true)) return true
         if (record.iconMaskable != r.iconMaskable || record.iconBackground != r.iconBackground || record.iconShape != r.iconShape ||
             record.iconScale != r.iconScale || record.iconCutout != r.iconCutout || record.iconTint != r.iconTint ||
-            record.iconTintMode != r.iconTintMode
+            record.iconTintMode != r.iconTintMode || record.iconThemed != r.iconThemed
         ) return true
         // The launcher icon is drawn from the site's background color when the user chose none.
         if (r.iconBackground == null && record.backgroundColor != r.backgroundColor) return true

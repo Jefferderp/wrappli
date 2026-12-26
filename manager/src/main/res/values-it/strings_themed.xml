@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="themed_regular">Normale</string>
+    <string name="themed_themed">A tema</string>
+    <string name="themed_switch">Icona a tema</string>
+    <string name="themed_desc">Nella schermata Home, se le icone a tema sono attive sul telefono</string>
+    <string name="themed_unclear">Questo logo non è chiaro in un solo colore, quindi l’icona mantiene i suoi colori. Puoi scegliere un’altra icona.</string>
+    <string name="themed_note_98">L’icona dell’app può seguire i colori dello sfondo (Android 13 e successivi, se le icone a tema sono attive).</string>
+</resources>

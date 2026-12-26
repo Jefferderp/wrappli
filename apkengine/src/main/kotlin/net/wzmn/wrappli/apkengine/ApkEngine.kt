@@ -40,7 +40,11 @@ class ShellSpec(
 )
 
 /** The two layers of an adaptive icon, as PNG files of 432×432 pixels (108dp at xxxhdpi). */
-class LauncherIcon(val foregroundPng: ByteArray, val backgroundPng: ByteArray)
+class LauncherIcon(
+    val foregroundPng: ByteArray, val backgroundPng: ByteArray,
+    /** The logo in one color, for launchers that paint icons in the wallpaper's colors; null: they keep the icon's own. */
+    val monochromePng: ByteArray? = null,
+)
 
 /**
  * Turns the template APK into a standalone app: new package name, label and config, aligned,
@@ -69,6 +73,9 @@ object ApkEngine {
     private const val TABLE_ENTRY = "resources.arsc"
     const val ICON_FOREGROUND = "ic_launcher_foreground"
     const val ICON_BACKGROUND = "ic_launcher_background"
+    const val ICON_MONOCHROME = "ic_launcher_monochrome"
+    private const val ICON = "ic_launcher"
+    private const val ICON_THEMED = "ic_launcher_themed"
     const val MIN_SDK = 29
     const val SPLASH_ICON_BACKGROUND = "splash_icon_background"
 
@@ -96,6 +103,11 @@ object ApkEngine {
             spec.icon?.let { icon ->
                 for (path in drawablePaths(table, ICON_FOREGROUND)) replacements[path] = icon.foregroundPng
                 for (path in drawablePaths(table, ICON_BACKGROUND)) replacements[path] = icon.backgroundPng
+                icon.monochromePng?.let { png ->
+                    for (path in drawablePaths(table, ICON_MONOCHROME)) replacements[path] = png
+                    val themed = zip.getInputStream(zip.getEntry(resourcePaths(table, "mipmap", ICON_THEMED).single())).readBytes()
+                    for (path in resourcePaths(table, "mipmap", ICON)) replacements[path] = themed
+                }
             }
             // Plain http: with a network security config the manifest's usesCleartextTraffic no
             // longer counts, so the config file itself is swapped for its cleartext twin.

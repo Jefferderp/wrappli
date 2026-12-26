@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="themed_regular">通常</string>
+    <string name="themed_themed">テーマ</string>
+    <string name="themed_switch">テーマ別アイコン</string>
+    <string name="themed_desc">スマートフォンでテーマ別アイコンがオンのとき、ホーム画面に表示されます</string>
+    <string name="themed_unclear">このロゴは 1 色でははっきりしないため、アイコンは元の色のままになります。別のアイコンを選べます。</string>
+    <string name="themed_note_98">アプリのアイコンを壁紙の色に合わせられます（Android 13 以降、テーマ別アイコンがオンの場合）。</string>
+</resources>

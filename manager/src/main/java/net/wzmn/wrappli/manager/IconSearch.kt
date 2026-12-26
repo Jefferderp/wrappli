@@ -32,6 +32,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -264,7 +265,7 @@ object IconSearch {
  * [current] is the icon in use, marked among them.
  */
 @Composable
-internal fun IconSearchPart(label: String, url: String, current: ByteArray?, onPick: (ByteArray) -> Unit) {
+internal fun IconSearchPart(label: String, url: String, current: ByteArray?, badge: ((net.wzmn.wrappli.apkengine.LauncherIcon) -> Bitmap?)?, onPick: (ByteArray) -> Unit) {
     val ctx = LocalContext.current
     val focus = LocalFocusManager.current
     val first = remember { IconSearch.firstNames(label, url) }
@@ -314,7 +315,7 @@ internal fun IconSearchPart(label: String, url: String, current: ByteArray?, onP
         if (!list.isNullOrEmpty()) for ((source, part) in list.groupBy { it.source }) {
             Text(source, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (f in part) key(f.url, f.filled) { FoundIcon(f, current, onPick) }
+                for (f in part) key(f.url, f.filled) { FoundIcon(f, current, badge, onPick) }
             }
         }
     }
@@ -322,14 +323,17 @@ internal fun IconSearchPart(label: String, url: String, current: ByteArray?, onP
 
 /** One icon found: a spinner until its picture is here; one that cannot be read is left out. */
 @Composable
-private fun FoundIcon(f: IconSearch.Found, current: ByteArray?, onPick: (ByteArray) -> Unit) {
+private fun FoundIcon(f: IconSearch.Found, current: ByteArray?, badge: ((net.wzmn.wrappli.apkengine.LauncherIcon) -> Bitmap?)?, onPick: (ByteArray) -> Unit) {
     val ctx = LocalContext.current
     var png by remember { mutableStateOf<ByteArray?>(null) }
     var preview by remember { mutableStateOf<Bitmap?>(null) }
     var gone by remember { mutableStateOf(false) }
+    var layers by remember { mutableStateOf<net.wzmn.wrappli.apkengine.LauncherIcon?>(null) }
+    val small by produceState<Bitmap?>(null, layers, badge != null) { value = layers?.let { l -> badge?.let { withContext(Dispatchers.Default) { it(l) } } } }
     LaunchedEffect(Unit) {
         val p = IconSearch.picture(ctx, f)
-        preview = p?.let { withContext(Dispatchers.Default) { runCatching { Icons.launcherIcon(it, false, null, IconShape.FULL, userBackground = false)?.let { l -> Icons.preview(l, 144) } }.getOrNull() } }
+        layers = p?.let { withContext(Dispatchers.Default) { runCatching { Icons.launcherIcon(it, false, null, IconShape.FULL, userBackground = false) }.getOrNull() } }
+        preview = layers?.let { withContext(Dispatchers.Default) { Icons.preview(it, 144) } }
         png = p
         gone = p == null || preview == null
     }
@@ -341,8 +345,8 @@ private fun FoundIcon(f: IconSearch.Found, current: ByteArray?, onPick: (ByteArr
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         if (png == null) Box(Modifier.size(56.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) }
-        else AppIcon(preview, 56)
-        Text(f.title, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        else OfferedIcon(preview, small)
+        Text(f.title, modifier = Modifier.padding(top = 6.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
     }
 }
