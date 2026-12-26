@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iconsearch_button">Tìm thêm biểu tượng</string>
+    <string name="iconsearch_label">Tên trang web hoặc thương hiệu</string>
+    <string name="iconsearch_none">Không tìm thấy biểu tượng nào với tên này.</string>
+    <string name="iconsearch_failed">Không thể kết nối tới các bộ biểu tượng. Hãy kiểm tra kết nối và thử lại.</string>
+    <string name="iconsearch_note">Việc tìm kiếm diễn ra trên điện thoại. Chỉ danh sách tên và các biểu tượng được hiển thị mới được tải xuống, từ cdn.jsdelivr.net. Các logo thuộc về chủ sở hữu của chúng.</string>
+</resources>

@@ -221,6 +221,11 @@ object SiteFetcher {
         return null
     }
 
+    /** The file at [url], at most [max] bytes, asked for as the phone's browser would; null when it cannot be had. */
+    suspend fun file(context: Context, url: String, max: Int): ByteArray? = withContext(Dispatchers.IO) {
+        runCatching { get(context, url, net.wzmn.wrappli.webmanifest.UserAgents.chromeLike(WebSettings.getDefaultUserAgent(context)), max)?.second }.getOrNull()
+    }
+
     /** The picture at [url] as an app's icon, or null when it cannot be had. */
     suspend fun icon(context: Context, url: String): ByteArray? {
         val ua = net.wzmn.wrappli.webmanifest.UserAgents.chromeLike(WebSettings.getDefaultUserAgent(context))

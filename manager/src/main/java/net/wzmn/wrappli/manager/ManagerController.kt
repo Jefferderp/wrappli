@@ -116,6 +116,8 @@ class Draft(val inputUrl: String) : AppSettingsState {
     /** The icon Wrappli took from the site, kept apart from one the user picked in its place ([siteIcons]). */
     var siteIconPng: ByteArray? = null
     var siteIconUrl: String? = null
+    /** An icon the user took from elsewhere ([IconSearch]), not the site's; the icon while it is [iconPng]. */
+    var pickedIcon: ByteArray? = null
     /** Filled in the background after the site was read. */
     override var extraHosts by mutableStateOf<List<String>>(emptyList())
     override var userHosts by mutableStateOf<List<String>>(emptyList())
@@ -809,13 +811,14 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
         val copyNumber = Regex("""\.c(\d+)$""").find(pkg)?.groupValues?.get(1)
         // Only apps on the phone count (an install that failed leaves its record).
         val label = if (copyNumber != null && AppStore.all(ctx).any { it.label == label0 && isInstalled(it.packageName) && !othersApp(it.packageName) }) "$label0 $copyNumber" else label0
+        val ownIcon = d.pickedIcon != null && d.iconPng === d.pickedIcon
         val overrides = buildSet {
             if (label != (d.siteLabel ?: start.host!!.removePrefix("www."))) add(Field.LABEL)
             if (d.siteStart != null && start.toString() != d.siteStart) add(Field.START)
             if (d.fetchError == null && theme != d.siteTheme) add(Field.COLOR)
             // Another of the site's pictures, picked by the user: theirs. The site's own (seen and turned down) is
             // then never offered as a "new icon".
-            if (d.siteIconPng != null && d.iconPng != null && !d.iconPng.contentEquals(d.siteIconPng)) add(Field.ICON)
+            if (ownIcon || d.siteIconPng != null && d.iconPng != null && !d.iconPng.contentEquals(d.siteIconPng)) add(Field.ICON)
         }
         val siteIconUrl = if (Field.ICON in overrides) d.siteIconUrl else d.iconUrl
         val record = AppRecord(
@@ -827,6 +830,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
             themeColor = theme,
             backgroundColor = d.backgroundColor,
             iconMaskable = d.iconMaskable,
+            iconFromFile = if (ownIcon) true else null,
             iconBackground = CssColor.parse(d.iconBgHex),
             iconShape = d.iconShape,
             iconScale = d.iconScale,
@@ -1077,6 +1081,23 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
         d.iconPng = c.png
         d.iconUrl = c.url
         d.iconMaskable = c.maskable
+        updateDraftPreview(d)
+    }
+
+    /** An icon from [IconSearch]: the user's own, like a picture from the phone. */
+    fun pickFoundIcon(e: EditState, png: ByteArray) {
+        e.iconPng = png
+        e.pickedIcon = png
+        e.iconMaskable = false
+        e.iconChanged = true
+        e.reset = e.reset - Field.ICON
+        updateEditPreview(e)
+    }
+
+    fun pickFoundIcon(d: Draft, png: ByteArray) {
+        d.iconPng = png
+        d.pickedIcon = png
+        d.iconMaskable = false
         updateDraftPreview(d)
     }
 

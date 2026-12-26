@@ -1208,10 +1208,11 @@ private fun DraftScreen(c: ManagerController, d: Draft) {
         }
         return
     }
-    if (iconScreen && d.iconPng != null) {
+    if (iconScreen) {
         IconScreen(d.preview, onBack = { iconScreen = false }) {
             LaunchedEffect(Unit) { c.loadSiteIcons(d.siteIcons, d.startUrl, null) }
             SiteIconRow(d.siteIcons, d.iconPng) { c.pickSiteIcon(d, it) }
+            IconSearchPart(d.label, d.startUrl, d.iconPng) { c.pickFoundIcon(d, it) }
             // As in an app's icon screen: a small icon is blurred on large screens; the site may have a sharper one.
             if (d.iconIsSmall || d.searchingIcon) OutlinedButton(onClick = { c.findLargerIcon(d) }, enabled = !d.searchingIcon, modifier = Modifier.align(Alignment.CenterHorizontally)) {
                 Text(stringResource(if (d.searchingIcon) R.string.main_larger_icon_searching else R.string.main_larger_icon))
@@ -1273,7 +1274,7 @@ private fun DraftScreen(c: ManagerController, d: Draft) {
                     )
                 }
             }
-            IconAndName(d.preview, d.label, { d.label = it }, onIconClick = if (d.iconPng != null) ({ iconScreen = true }) else null)
+            IconAndName(d.preview, d.label, { d.label = it }, onIconClick = { iconScreen = true })
             // An app made from a file has no address to edit: its file instead.
             if (d.htmlBytes != null) NavRow(stringResource(R.string.file_title), d.htmlName.orEmpty()) {}
             else OutlinedTextField(
@@ -1286,7 +1287,7 @@ private fun DraftScreen(c: ManagerController, d: Draft) {
             val logo = remember(d.iconPng) { d.iconPng?.let(Icons::logoColors).orEmpty() }
             // Without its own color the app shows the background color there; show what the user sees.
             ColorField(stringResource(R.string.main_app_color), d.themeHex.ifEmpty { d.backgroundColor?.let(CssColor::toHex).orEmpty() }, { d.themeHex = it }, siteColors, logoColors = logo)
-            if (d.iconPng != null) IconRow(d.preview) { iconScreen = true }
+            IconRow(d.preview) { iconScreen = true }
             if (d.siteFiles.isNotEmpty()) SwitchRow(stringResource(R.string.files_switch), fileKinds(d.siteFiles), d.openFiles.isNotEmpty()) { d.openFiles = if (it) d.siteFiles.map { h -> h.key } else emptyList() }
             // Everything else, folded away so a new app is not a wall of settings: the same groups
             // as the app's settings, as starting values.
@@ -2027,6 +2028,7 @@ internal fun EditScreen(c: ManagerController, e: EditState, onBack: () -> Unit, 
             }) {
                 LaunchedEffect(Unit) { c.loadSiteIcons(e.siteIcons, e.startUrl, e.record.packageName.takeIf { e.copiedFrom == null }) }
                 SiteIconRow(e.siteIcons, e.iconPng) { c.pickSiteIcon(e, it) }
+                IconSearchPart(e.label, e.startUrl, e.iconPng) { c.pickFoundIcon(e, it) }
                 // A small icon is blurred on large screens: the site may have a sharper one.
                 if (e.iconIsSmall || e.searchingIcon) OutlinedButton(onClick = { c.findLargerIcon(e) }, enabled = !e.searchingIcon, modifier = Modifier.align(Alignment.CenterHorizontally)) {
                     Text(stringResource(if (e.searchingIcon) R.string.main_larger_icon_searching else R.string.main_larger_icon))
