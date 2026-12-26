@@ -5,6 +5,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SelfUpdateTest {
+    @Test fun forkBuildsFollowVersionCode() {
+        assertTrue(SelfUpdate.newer("0.1.14-fork.341", "0.1.14-beta.1-fork.340"))
+        assertFalse(SelfUpdate.newer("0.1.14-beta.1-fork.340", "0.1.14-fork.341"))
+        assertFalse(SelfUpdate.newer("0.1.14-fork.341", "0.1.14-fork.341"))
+    }
+
     @Test fun versionsCompareByNumber() {
         assertTrue(SelfUpdate.newer("0.1.10", "0.1.9"))
         assertTrue(SelfUpdate.newer("0.2", "0.1.10"))

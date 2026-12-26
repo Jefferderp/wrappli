@@ -111,6 +111,7 @@ open class MainActivity : Activity(), PageFeatures {
     private val mediaWatch = MediaWatch({ at, inPage -> if (floats && (inPage || fullscreen.isOn)) floating?.show(at) }, { w, h -> fullscreen.onSize(w, h) }) { s -> onMedia(s) }
     private val downloads by lazy { Downloads(this) }
     private val sitePermissions by lazy { SitePermissions(this, config) }
+    private var httpMic: HttpMic? = null
     private val problems by lazy { ConnectionProblems(this, config, ::openExternally, ::openManager) }
     /** A plain-http address being tried as https; a failure there means the site has no https. */
     private var upgradedFrom: Uri? = null
@@ -659,6 +660,9 @@ open class MainActivity : Activity(), PageFeatures {
 
     private fun configureWebView() {
         CookieManager.getInstance().setAcceptCookie(true)
+        if (config.plainHttp != PlainHttp.OFF) {
+            httpMic = HttpMic(this, web, sitePermissions) { config }.also { it.install() }
+        }
         prepare(web)
         web.webViewClient = ShellClient()
         web.webChromeClient = object : PageChrome(this@MainActivity) {
@@ -877,6 +881,7 @@ open class MainActivity : Activity(), PageFeatures {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         sitePermissions.onAndroidResult(requestCode)
+        httpMic?.permissionResult(requestCode)
     }
 
     @Deprecated("Activity result API is AndroidX; the shell has no AndroidX activity")
@@ -988,6 +993,7 @@ open class MainActivity : Activity(), PageFeatures {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) httpMic?.focused()
         // Back from another app or a dialog: Android may have shown the bars again.
         if (hasFocus && config.fullScreen && !fullscreen.isOn) fullscreen.setBars(visible = false, keepNavigation = config.keepNavigationBar)
     }
@@ -1124,6 +1130,7 @@ open class MainActivity : Activity(), PageFeatures {
             problems.onSslError(view, handler, error, pageHost, requestedHost)
 
         override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
+            if (view === web) httpMic?.reset()
             pageHost = url?.let { Uri.parse(it).host }
             if (view === web) loginWatch.onPageStarted()
             if (view === web) mediaWatch.onPageStarted(media)
@@ -1185,6 +1192,7 @@ open class MainActivity : Activity(), PageFeatures {
         }
 
         override fun onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean {
+            if (view === web) httpMic?.reset()
             if (!RendererGone.survive()) return false
             view.post { if (!isFinishing && !isDestroyed) recreate() }
             return true
@@ -1540,6 +1548,7 @@ open class MainActivity : Activity(), PageFeatures {
             listOfNotNull(web, popups.webView).forEach { TextAndZoom.applyTo(it); it.clearSslPreferences() }
         }
         autoRefresh.onResume()
+        httpMic?.resume()
         if (offerPlaying != null) AppLock.whenOpen(this, then = ::offerToKeepPlaying)
         updates.check()
         // Ad blocking may have been turned on or off in Wrappli meanwhile, or its lists updated.
@@ -1561,6 +1570,7 @@ open class MainActivity : Activity(), PageFeatures {
     }
 
     override fun onPause() {
+        httpMic?.pause()
         autoRefresh.onPause()
         twoTap?.reset()
         // With background play the page keeps running (and playing) when the app is left; in the
@@ -1579,6 +1589,7 @@ open class MainActivity : Activity(), PageFeatures {
     }
 
     override fun onStop() {
+        httpMic?.reset()
         started = false
         left = true
         blankPage?.stop()
@@ -1738,6 +1749,7 @@ open class MainActivity : Activity(), PageFeatures {
     }
 
     override fun onDestroy() {
+        httpMic?.reset()
         Passwords.closed(this)
         AdBlocker.changed = null
         if (::errors.isInitialized) errors.hide()

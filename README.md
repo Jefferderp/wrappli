@@ -1,3 +1,14 @@
+# ⚠️ CUSTOM FORK OF WRAPPLI — REDUCED SECURITY
+
+> [!WARNING]
+> **This is not an official [Wrappli](https://github.com/arikw/wrappli) build.** Apps made with this fork can request microphone access from **unencrypted HTTP pages**. Someone on the network path can change the page you trust, inject recording code or intercept audio sent over HTTP. **Use HTTPS whenever possible.** Deny unexpected prompts.
+>
+> The app name **Wrappli**, package **`net.wzmn.wrappli`** and filename **`wrappli.apk`** match upstream. **The signing key does not.** Android cannot install this manager alongside or over the official one. **Before uninstalling, use Menu → Backup… and verify you have the backup file and password.** It contains the key needed to update your generated apps. Restore it in the new manager.
+
+[Download this fork](https://github.com/Jefferderp/wrappli/releases) · [HTTP microphone setup and limitations](HTTP-MIC.md) · [Official project](https://github.com/arikw/wrappli)
+
+**Modified December 2026:** The HTTP microphone bridge requires native confirmation and Android microphone permission. It does not enable camera access or make HTTP secure. Rebuild existing web apps to use it. The manager checks this fork for updates, not upstream.
+
 <img src="docs/images/cover.webp" width="100%" alt="Wrappli: any website as its own Android app">
 
 # Wrappli
@@ -78,36 +89,21 @@ data. So make a backup: Wrappli's menu → **Backup…** saves the key and the s
 apps in one password-protected file; **Restore…** on a new phone brings them back and installs the
 apps again. Android's own backup works too, when it is end-to-end encrypted (Seedvault). Sign-ins and site data stay inside each app and are not in the backup.
 
-## Install
+## Install this fork
 
-<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/arikw/wrappli"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="54"></a>
-<a href="https://orionstore.pages.dev/"><img src="https://img.shields.io/badge/Get_it_on-Orion_Store-7478F8?style=for-the-badge&labelColor=3F40C0" alt="Get it on Orion Store" height="54"></a>
+Download **wrappli.apk** from [this fork’s releases](https://github.com/Jefferderp/wrappli/releases) on Android 10 or later. If you used the earlier separate “Wrappli Mic” build, back up there and restore here. Do not uninstall the web apps themselves. Enable pre-releases in **Check for updates** if you want beta builds.
 
-- **Obtainium**: tap the button on your phone, or add `https://github.com/arikw/wrappli` in
-  Obtainium; it installs and updates Wrappli from the releases here.
-- **Orion Store**: an open-source app store that installs from GitHub releases; Wrappli is listed there.
-- **F-Droid**: planned.
-
-Android 10 or later, on phones, tablets and Android TV. No Google Play Services, no analytics, no telemetry: Wrappli only connects to
-the sites you ask it to read, and once a day to GitHub to see if there is a new Wrappli version (it
-sends nothing about you or your apps; turn it off under **Check for updates** in Wrappli's menu or settings). Installed with
-Obtainium or an app store, this check starts off.
-
-### The APK is built from this code
-
-For every release, GitHub builds Wrappli from the release's source code on its own servers and
-checks that the APK in the release is exactly that build, apart from its signature (the result is
-on the **Verify release** run in the Actions tab). GitHub then signs a statement that this APK
-was built from that commit. To check an APK you downloaded, with the
-[GitHub CLI](https://cli.github.com/):
+Verify `sha256sum -c SHA256SUMS` in the download directory. With Android SDK `apksigner verify --print-certs wrappli.apk`, look for this fork’s signing certificate SHA-256:
 
 ```
-gh attestation verify wrappli.apk --repo arikw/wrappli
+127c8dab7c140668681151fc2e90cef443dd0e986fc766a25f930cb7eff063e5
 ```
+
+[GitHub Actions](.github/workflows/release.yml) checks every six hours for published upstream releases, starting with `v0.1.14-beta.1`. It processes one pending release per run in publication order. Betas stay pre-releases. The workflow tests and builds without signing secrets, signs separately, and publishes only after verifying the tested commit. Merge conflicts outside the fork-controlled `.github` directory or failed tests stop publication. Automatic builds rely on trust in upstream code; they are not a manual security review.
 
 ## For developers
 
-How it is built: [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md). Releases:
+Fork build instructions: [HTTP-MIC.md](HTTP-MIC.md). Upstream development and release procedures (not this fork’s): [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md),
 [`docs/RELEASING.md`](docs/RELEASING.md). Contributions: [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## License
@@ -115,5 +111,4 @@ How it is built: [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md). Releases:
 Copyright (C) 2026 Arik W. (https://wzmn.net)
 
 Free software under the **GNU General Public License v3.0 or later** ([`LICENSE`](LICENSE)). A
-commercial license is available on request: [open an issue](https://github.com/arikw/wrappli/issues).
-Details: [`LICENSING.md`](LICENSING.md).
+license offered by upstream covers upstream code only. This fork’s changes are GPL-3.0-or-later. See upstream’s [`LICENSING.md`](LICENSING.md).

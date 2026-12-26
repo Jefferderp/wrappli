@@ -240,8 +240,8 @@
     <string name="main_ua_label_webview">Android WebView</string>
     <string name="main_ua_label_custom">Custom</string>
     <string name="main_http_title">Unencrypted connections (http)</string>
-    <string name="main_http_local_desc">Allowed to addresses on the local network, like a media server at home. Blocked elsewhere.</string>
-    <string name="main_http_all_desc">Allowed everywhere. Anyone on the way can read or change them.</string>
+    <string name="main_http_local_desc">Allowed to addresses on the local network, like a media server at home. Blocked elsewhere. HTTP sites can ask to use the microphone.</string>
+    <string name="main_http_all_desc">Allowed everywhere. Anyone on the way can read or change them. Any HTTP site can ask to use the microphone.</string>
     <string name="main_http_blocked_desc">Blocked.</string>
     <string name="main_http_blocked">Blocked</string>
     <string name="main_http_local">Local network only</string>

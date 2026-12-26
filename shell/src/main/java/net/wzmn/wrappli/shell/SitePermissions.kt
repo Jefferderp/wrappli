@@ -38,6 +38,8 @@ class SitePermissions(private val activity: Activity, private val config: ShellC
     private var pendingKinds: List<Kind> = emptyList()
     private var pendingResult: ((Set<Kind>) -> Unit)? = null
 
+    fun microphoneBlocked(origin: String): Boolean = prefs.getString(key(origin, Kind.MICROPHONE), null) == DENY
+
     /** From [android.webkit.WebChromeClient.onPermissionRequest]. */
     fun onRequest(request: PermissionRequest) {
         val origin = originOf(request.origin.toString())

@@ -64,9 +64,8 @@ import kotlin.concurrent.thread
  * it is signed with the same key.
  */
 object SelfUpdate {
-    private const val LATEST = "https://api.github.com/repos/arikw/wrappli/releases/latest"
-    /** Every release, pre-releases too (latest leaves them out), newest first. */
-    private const val ALL = "https://api.github.com/repos/arikw/wrappli/releases?per_page=15"
+    // The fork may have only prereleases. Never offer an APK signed by upstream.
+    private const val ALL = "https://api.github.com/repos/Jefferderp/wrappli/releases?per_page=100"
     private const val CHANNEL = "app-update"
     private const val NOTIFICATION = 2
     private const val JOB = 1
@@ -178,14 +177,15 @@ object SelfUpdate {
     private fun ask(ctx: Context): Release? {
         fun get(url: String) = open(url).use { c -> c.inputStream.use { it.readBytes() }.toString(Charsets.UTF_8) }
         fun hasApk(o: JSONObject) = o.optJSONArray("assets")?.let { a -> (0 until a.length()).any { a.getJSONObject(it).getString("name").endsWith(".apk") } } == true
-        val json = if (preReleases(ctx)) {
+        val includeBeta = preReleases(ctx)
+        val json = run {
             // The newest by its number, a pre-release or not.
             val all = org.json.JSONArray(get(ALL)).let { a -> (0 until a.length()).map(a::getJSONObject) }
-                .filter { !it.optBoolean("draft") && hasApk(it) }
+                .filter { !it.optBoolean("draft") && (includeBeta || !it.optBoolean("prerelease")) && hasApk(it) }
             all.fold(null as JSONObject?) { best, o ->
                 if (best == null || newer(o.getString("tag_name").removePrefix("v"), best.getString("tag_name").removePrefix("v"))) o else best
             } ?: return null
-        } else JSONObject(get(LATEST))
+        }
         val apk = json.getJSONArray("assets").let { a -> (0 until a.length()).map(a::getJSONObject) }
             .firstOrNull { it.getString("name").endsWith(".apk") } ?: return null
         val found = JSONObject()
@@ -194,7 +194,7 @@ object SelfUpdate {
             .put("url", apk.getString("browser_download_url"))
             .put("sha256", apk.optString("digest").removePrefix("sha256:").takeIf { it.length == 64 })
         val r = read(found)
-        check(r.url.startsWith("https://github.com/arikw/wrappli/")) { "unexpected address" }
+        check(r.url.startsWith("https://github.com/Jefferderp/wrappli/")) { "unexpected address" }
         prefs(ctx).edit().putString("latest", found.toString()).apply()
         return r
     }
@@ -295,6 +295,10 @@ object SelfUpdate {
      * the release of the same numbers, and pre-releases go by their own numbers ("-beta.2" after "-beta.1").
      */
     fun newer(a: String, b: String): Boolean {
+        // Published fork versions end with the monotonically increasing Android versionCode.
+        val left = a.substringAfterLast("-fork.", "").toIntOrNull()
+        val right = b.substringAfterLast("-fork.", "").toIntOrNull()
+        if (left != null && right != null) return left > right
         fun parts(v: String) = v.split('.').map { p -> p.takeWhile(Char::isDigit).toIntOrNull() ?: 0 }
         fun compare(x: List<Int>, y: List<Int>): Int {
             for (i in 0 until maxOf(x.size, y.size)) (x.getOrElse(i) { 0 } - y.getOrElse(i) { 0 }).let { if (it != 0) return it }
