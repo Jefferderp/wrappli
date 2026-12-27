@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="themed_regular">رنگ‌های اصلی</string>
-    <string name="themed_themed">رنگ‌های کاغذدیواری</string>
+    <string name="themed_regular">پیش‌فرض</string>
+    <string name="themed_themed">مینیمال</string>
     <string name="themed_unclear">در یک رنگ واضح نیست</string>
     <string name="themed_note_98">نماد برنامه می‌تواند به رنگ‌های کاغذدیواری باشد: در تنظیمات برنامه، بخش نماد.</string>
     <string name="away_note_99">صفحه‌ای که بارگذاری آن هنگام نبودن برنامه روی نمایشگر قطع شده، با بازگشت دوباره بارگذاری می‌شود و خطا نشان داده نمی‌شود.</string>

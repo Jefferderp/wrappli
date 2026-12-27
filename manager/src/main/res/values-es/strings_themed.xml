@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="themed_regular">Colores originales</string>
-    <string name="themed_themed">Colores del fondo</string>
+    <string name="themed_regular">Predeterminado</string>
+    <string name="themed_themed">Minimalista</string>
     <string name="themed_unclear">No se distingue en un solo color</string>
     <string name="themed_note_98">El icono de la app puede tener los colores del fondo de pantalla: en los ajustes de la app, en el icono.</string>
     <string name="away_note_99">Una página cuya carga se cortó mientras la app no estaba en pantalla se vuelve a cargar al regresar, en lugar de mostrar un error.</string>

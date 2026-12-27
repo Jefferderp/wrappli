@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="themed_regular">الألوان الأصلية</string>
-    <string name="themed_themed">ألوان الخلفية</string>
+    <string name="themed_regular">تلقائي</string>
+    <string name="themed_themed">بسيط</string>
     <string name="themed_unclear">غير واضحة بلون واحد</string>
     <string name="themed_note_98">يمكن أن تكون أيقونة التطبيق بألوان الخلفية: الإعدادات ← تفاصيل التطبيق ← الأيقونة.</string>
     <string name="away_note_99">الصفحة التي انقطع تحميلها أثناء غياب التطبيق عن الشاشة تُحمَّل من جديد عند العودة، بدلاً من عرض خطأ.</string>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="themed_regular">Originalfarben</string>
-    <string name="themed_themed">Farben des Hintergrundbilds</string>
+    <string name="themed_regular">Standard</string>
+    <string name="themed_themed">Minimalistisch</string>
     <string name="themed_unclear">In einer Farbe nicht klar erkennbar</string>
     <string name="themed_note_98">Das App-Symbol kann die Farben des Hintergrundbilds haben: in den Einstellungen der App, beim Symbol.</string>
     <string name="away_note_99">Eine Seite, deren Laden abbrach, während die App nicht auf dem Bildschirm war, lädt bei der Rückkehr neu, statt einen Fehler zu zeigen.</string>

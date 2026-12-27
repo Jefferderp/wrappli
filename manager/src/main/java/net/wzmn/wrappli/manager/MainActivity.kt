@@ -2477,13 +2477,13 @@ private fun IconScreen(
 private fun IconChoice(picture: android.graphics.Bitmap?, caption: String, note: String?, on: Boolean, onPick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(24.dp)
-    // The one in use: framed, on a plate, with a check on its corner; the other is bare and a little dimmer.
+    // The one in use: framed, on a plate, with a check on its corner; the other is bare. Never dimmed: both show the colors the icon will have.
     Box(
         Modifier.width(156.dp).clip(shape).then(if (on) Modifier.background(colors.secondaryContainer).border(3.dp, colors.primary, shape) else Modifier)
             .selectable(selected = on, role = androidx.compose.ui.semantics.Role.RadioButton, onClick = onPick),
     ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 18.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Box(Modifier.alpha(if (on) 1f else 0.6f)) { AppIcon(picture, 104) }
+            AppIcon(picture, 104)
             Text(caption, style = MaterialTheme.typography.labelLarge, color = if (on) colors.onSecondaryContainer else colors.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             if (note != null) Text(note, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }

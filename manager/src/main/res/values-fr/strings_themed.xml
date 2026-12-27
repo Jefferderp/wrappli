@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="themed_regular">Couleurs d’origine</string>
-    <string name="themed_themed">Couleurs du fond d’écran</string>
+    <string name="themed_regular">Par défaut</string>
+    <string name="themed_themed">Minimaliste</string>
     <string name="themed_unclear">Peu net en une seule couleur</string>
     <string name="themed_note_98">L’icône de l’application peut prendre les couleurs du fond d’écran : dans les paramètres de l’application, à l’icône.</string>
     <string name="away_note_99">Une page dont le chargement a été coupé pendant que l’application n’était pas à l’écran se recharge à votre retour, au lieu d’afficher une erreur.</string>

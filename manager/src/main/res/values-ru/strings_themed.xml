@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="themed_regular">Исходные цвета</string>
-    <string name="themed_themed">Цвета обоев</string>
+    <string name="themed_regular">По умолчанию</string>
+    <string name="themed_themed">Минималистичный</string>
     <string name="themed_unclear">Неразборчиво в одном цвете</string>
     <string name="themed_note_98">Значок приложения может быть в цветах обоев: в настройках приложения, на экране значка.</string>
     <string name="away_note_99">Страница, загрузка которой прервалась, пока приложения не было на экране, при возвращении загружается заново, а не показывает ошибку.</string>

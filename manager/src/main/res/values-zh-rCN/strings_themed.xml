@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="themed_regular">原始颜色</string>
-    <string name="themed_themed">壁纸颜色</string>
+    <string name="themed_regular">默认</string>
+    <string name="themed_themed">极简</string>
     <string name="themed_unclear">单色显示不够清晰</string>
     <string name="themed_note_98">应用图标可以使用壁纸颜色：在应用设置的图标页面。</string>
     <string name="away_note_99">应用不在屏幕上时中断加载的页面，会在您返回时重新加载，而不再显示错误。</string>

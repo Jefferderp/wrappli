@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="themed_regular">Початкові кольори</string>
-    <string name="themed_themed">Кольори шпалер</string>
+    <string name="themed_regular">За умовчанням</string>
+    <string name="themed_themed">Мінімалістичний</string>
     <string name="themed_unclear">Нерозбірливо в одному кольорі</string>
     <string name="themed_note_98">Значок застосунку може бути в кольорах шпалер: у налаштуваннях застосунку, на екрані значка.</string>
     <string name="away_note_99">Сторінка, завантаження якої перервалося, поки застосунку не було на екрані, після повернення завантажується знову, а не показує помилку.</string>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="themed_regular">Warna asli</string>
-    <string name="themed_themed">Warna wallpaper</string>
+    <string name="themed_regular">Default</string>
+    <string name="themed_themed">Minimalis</string>
     <string name="themed_unclear">Tidak jelas dalam satu warna</string>
     <string name="themed_note_98">Ikon aplikasi bisa memakai warna wallpaper: di setelan aplikasi, pada ikon.</string>
     <string name="away_note_99">Halaman yang pemuatannya terputus saat aplikasi tidak di layar dimuat ulang ketika Anda kembali, alih-alih menampilkan kesalahan.</string>

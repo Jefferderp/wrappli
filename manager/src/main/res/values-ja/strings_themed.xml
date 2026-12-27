@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="themed_regular">元の色</string>
-    <string name="themed_themed">壁紙の色</string>
+    <string name="themed_regular">デフォルト</string>
+    <string name="themed_themed">ミニマル</string>
     <string name="themed_unclear">1 色でははっきりしません</string>
     <string name="themed_note_98">アプリのアイコンを壁紙の色にできます（アプリの設定のアイコン画面）。</string>
     <string name="away_note_99">アプリが画面に表示されていない間に読み込みが途切れたページは、戻ったときにエラーを表示せず再読み込みされます。</string>

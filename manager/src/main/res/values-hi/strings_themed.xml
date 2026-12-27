@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="themed_regular">मूल रंग</string>
-    <string name="themed_themed">वॉलपेपर के रंग</string>
+    <string name="themed_regular">डिफ़ॉल्ट</string>
+    <string name="themed_themed">मिनिमल</string>
     <string name="themed_unclear">एक रंग में साफ़ नहीं</string>
     <string name="themed_note_98">ऐप का आइकॉन वॉलपेपर के रंगों में हो सकता है: ऐप की सेटिंग में, आइकॉन पर।</string>
     <string name="away_note_99">ऐप स्क्रीन पर न होने के दौरान जिस पेज का लोड होना रुक गया, वह लौटने पर फिर से लोड होता है, त्रुटि नहीं दिखाता।</string>

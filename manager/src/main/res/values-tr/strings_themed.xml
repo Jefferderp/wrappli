@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="themed_regular">Özgün renkler</string>
-    <string name="themed_themed">Duvar kâğıdı renkleri</string>
+    <string name="themed_regular">Varsayılan</string>
+    <string name="themed_themed">Minimalist</string>
     <string name="themed_unclear">Tek renkte net değil</string>
     <string name="themed_note_98">Uygulamanın simgesi duvar kâğıdının renklerinde olabilir: uygulamanın ayarlarında, simge ekranında.</string>
     <string name="away_note_99">Uygulama ekranda değilken yüklenmesi kesilen sayfa, geri döndüğünüzde hata göstermek yerine yeniden yüklenir.</string>

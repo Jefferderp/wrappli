@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="themed_regular">Original colors</string>
-    <string name="themed_themed">Wallpaper colors</string>
+    <string name="themed_regular">Default</string>
+    <string name="themed_themed">Minimal</string>
     <string name="themed_unclear">Not clear in one color</string>
     <string name="themed_note_98">An app\'s icon can be in the wallpaper\'s colors: Settings → App details → Icon.</string>
     <string name="away_note_99">A page whose loading was cut off while the app was not on the screen loads again when you come back, instead of showing an error.</string>

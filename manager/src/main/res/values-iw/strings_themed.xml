@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="themed_regular">הצבעים המקוריים</string>
-    <string name="themed_themed">צבעי הטפט</string>
+    <string name="themed_regular">ברירת מחדל</string>
+    <string name="themed_themed">מינימליסטי</string>
     <string name="themed_unclear">לא ברור בצבע אחד</string>
     <string name="themed_note_98">האייקון של אפליקציה יכול להיות בצבעי הטפט: בהגדרות האפליקציה, במסך האייקון.</string>
     <string name="away_note_99">דף שהטעינה שלו נקטעה בזמן שהאפליקציה לא הייתה על המסך נטען מחדש כשחוזרים, במקום להציג שגיאה.</string>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="themed_regular">原始顏色</string>
-    <string name="themed_themed">桌布顏色</string>
+    <string name="themed_regular">預設</string>
+    <string name="themed_themed">極簡</string>
     <string name="themed_unclear">以單色顯示不夠清楚</string>
     <string name="themed_note_98">應用程式圖示可以使用桌布顏色：在應用程式設定的圖示頁面。</string>
     <string name="away_note_99">應用程式不在畫面上時中斷載入的頁面，會在你返回時重新載入，而不再顯示錯誤。</string>

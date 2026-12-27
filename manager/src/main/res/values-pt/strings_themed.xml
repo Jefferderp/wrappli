@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="themed_regular">Cores originais</string>
-    <string name="themed_themed">Cores do papel de parede</string>
+    <string name="themed_regular">Padrão</string>
+    <string name="themed_themed">Minimalista</string>
     <string name="themed_unclear">Pouco claro em uma só cor</string>
     <string name="themed_note_98">O ícone do app pode ter as cores do papel de parede: nas configurações do app, no ícone.</string>
     <string name="away_note_99">Uma página cujo carregamento foi interrompido enquanto o app não estava na tela é recarregada quando você volta, em vez de mostrar um erro.</string>

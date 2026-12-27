@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="themed_regular">Màu gốc</string>
-    <string name="themed_themed">Màu hình nền</string>
+    <string name="themed_regular">Mặc định</string>
+    <string name="themed_themed">Tối giản</string>
     <string name="themed_unclear">Không rõ khi chỉ có một màu</string>
     <string name="themed_note_98">Biểu tượng ứng dụng có thể theo màu hình nền: trong cài đặt của ứng dụng, ở mục biểu tượng.</string>
     <string name="away_note_99">Trang bị ngắt tải khi ứng dụng không ở trên màn hình sẽ tải lại khi bạn quay lại, thay vì báo lỗi.</string>
