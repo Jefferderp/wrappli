@@ -234,6 +234,9 @@ class EditState(record0: AppRecord, icon: ByteArray?, val copiedFrom: String? = 
     var record by mutableStateOf(record0)
     /** The settings page last shown ([EditScreen]), so a screen opened from it returns there. */
     var settingsPage: String? = null
+    /** What "Save" had before it, while the app is being installed with it: put back when that fails. */
+    class Unsaved(val record: AppRecord, val iconChanged: Boolean, val reset: Set<String>, val newSiteIcon: ByteArray?, val askApp: Boolean)
+    var installing: Unsaved? = null
     val isNewCopy: Boolean get() = copiedFrom != null
     var label by mutableStateOf(record.label)
     var startUrl by mutableStateOf(record.startUrl)
@@ -1237,6 +1240,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
     }
     /** After a save: the form shows [saved] as the app's state, with nothing left to save. */
     private fun settled(e: EditState, saved: AppRecord) {
+        e.installing = null
         e.record = saved
         e.label = saved.label
         e.startUrl = saved.startUrl
@@ -1404,6 +1408,12 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
         if ("notifications" in record.blockedPermissions) MozillaPush.forgetApp(ctx, record.packageName)
         val siteIcon = e.newSiteIcon ?: e.copiedFrom?.let { AppStore.siteIcon(ctx, it) }
         if (rebuild) {
+            // Saved from now on: Back during the install asks about nothing. It counts as unsaved again if the install fails.
+            if (!e.isNewCopy) {
+                val was = EditState.Unsaved(r, e.iconChanged, e.reset, e.newSiteIcon, e.askApp)
+                settled(e, record)
+                e.installing = was
+            }
             buildAndInstall(record, e.iconPng, siteIconPng = siteIcon)
             return
         }
@@ -1570,6 +1580,14 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
     private val before = mutableMapOf<String, AppRecord>()
 
     private fun rebuildFailed(pkg: String?) {
+        edit?.takeIf { it.record.packageName == pkg }?.let { e -> e.installing?.let { was ->
+            e.record = was.record
+            e.iconChanged = was.iconChanged
+            e.reset = was.reset
+            e.newSiteIcon = was.newSiteIcon
+            e.askApp = was.askApp
+            e.installing = null
+        } }
         val was = before.remove(pkg ?: return) ?: return
         val now = AppStore.get(ctx, pkg) ?: return
         val back = now.copy(versionCode = was.versionCode, templateVersion = was.templateVersion, notesSeen = was.notesSeen, builtHosts = was.builtHosts)
