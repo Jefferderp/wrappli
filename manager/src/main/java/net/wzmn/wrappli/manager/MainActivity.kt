@@ -120,6 +120,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -2459,13 +2460,24 @@ private fun IconScreen(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            // Two ways to paint the icon: a tap makes one the app's. With no logo to paint, only the icon itself.
-            Row(Modifier.fillMaxWidth().padding(vertical = 16.dp).then(if (themed != null) Modifier.selectableGroup() else Modifier), horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally)) {
-                if (themed != null) {
-                    IconChoice(preview, stringResource(R.string.themed_regular), null, !wallpaper) { onWallpaper(false) }
-                    IconChoice(themed.picture, stringResource(R.string.themed_themed), if (themed.clear) null else stringResource(R.string.themed_unclear), wallpaper) { onWallpaper(true) }
+            // Two ways to paint the icon: a tap makes one the app's. With no logo to paint, only the icon itself; but once both
+            // were shown they stay, so that nothing on the screen moves while the size is being dragged.
+            var both by remember { mutableStateOf(false) }
+            if (themed != null) both = true
+            Row(Modifier.fillMaxWidth().padding(top = 16.dp).then(if (both) Modifier.selectableGroup() else Modifier), horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally)) {
+                if (both) {
+                    IconChoice(preview, stringResource(R.string.themed_regular), !wallpaper) { onWallpaper(false) }
+                    IconChoice(themed?.picture ?: preview, stringResource(R.string.themed_themed), wallpaper) { onWallpaper(true) }
                 } else AppIcon(preview, 120)
             }
+            // Its line is always there, empty when all is well.
+            if (both) {
+                val unclear = themed?.clear != true
+                Text(
+                    stringResource(R.string.themed_unclear), Modifier.fillMaxWidth().alpha(if (unclear) 1f else 0f).then(if (unclear) Modifier else Modifier.clearAndSetSemantics {}),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                )
+            } else Spacer(Modifier.height(4.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), content = actions)
             controls()
             Spacer(Modifier.height(24.dp))
@@ -2474,7 +2486,7 @@ private fun IconScreen(
 }
 
 @Composable
-private fun IconChoice(picture: android.graphics.Bitmap?, caption: String, note: String?, on: Boolean, onPick: () -> Unit) {
+private fun IconChoice(picture: android.graphics.Bitmap?, caption: String, on: Boolean, onPick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(24.dp)
     // The one in use: framed, on a plate, with a check on its corner; the other is bare. Never dimmed: both show the colors the icon will have.
@@ -2485,7 +2497,6 @@ private fun IconChoice(picture: android.graphics.Bitmap?, caption: String, note:
         Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 18.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             AppIcon(picture, 104)
             Text(caption, style = MaterialTheme.typography.labelLarge, color = if (on) colors.onSecondaryContainer else colors.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-            if (note != null) Text(note, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }
         if (on) Box(Modifier.align(Alignment.TopEnd).padding(10.dp).size(26.dp).clip(CircleShape).background(colors.primary), contentAlignment = Alignment.Center) {
             Icon(UiIcons.Check, contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(18.dp))

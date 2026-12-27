@@ -5,8 +5,10 @@ import android.webkit.WebView
 
 /**
  * Where [web]'s page was scrolled when a video went to full screen. The engine moves the page to its top then, and in a
- * WebView it never puts it back (seen on the owner's phone, 2026-12-27), so [restore] does, once full screen is over and
- * the page has its former width again (the screen may still be turning).
+ * WebView it never puts it back. The page's script does so at once ([MediaWatch]); when the page is at its top all the
+ * same, [restore] puts it back once full screen is over and the page has its former width again (the screen may still be
+ * turning). A page that has become much shorter (a feed that let its items go) is left: the place is gone, and its end would
+ * only make it load more.
  */
 class KeptScroll(private val web: WebView) {
     private val x = web.scrollX
@@ -27,7 +29,7 @@ class KeptScroll(private val web: WebView) {
         when {
             // Another page (the next video), or the user or the site already moved this one: theirs.
             web.url != url || web.scrollY != 0 -> Unit
-            left == "true" && web.width == width && !web.isLayoutRequested -> web.scrollTo(x, y)
+            left == "true" && web.width == width && !web.isLayoutRequested -> if (web.contentHeight >= tall * 0.9f) web.scrollTo(x, y)
             // The phone is held the other way now: about the same place in a page of another height.
             left == "true" && waited > TURN_MS -> web.scrollTo(0, if (tall > 0) (y.toLong() * web.contentHeight / tall).toInt() else y)
             waited < GIVE_UP_MS -> web.postDelayed(::look, 30)
