@@ -62,4 +62,13 @@ class AppRecordJsonTest {
             plain.copy(iconCutout = IconCutout.AUTO), plain.copy(iconTint = 1), plain.copy(iconWallpaper = true),
         )) assertTrue(r.toString(), r.iconIsUsers)
     }
+
+    @Test fun aSizeChosenBeforeKeepsItsPlainPlate() {
+        val sized = full.copy(iconMaskable = false, iconBackground = null, backgroundColor = null, iconShape = IconShape.FULL, iconTint = null, iconCutout = IconCutout.UNSET, iconScale = 1.6f)
+        fun read(r: AppRecord, old: Boolean) = AppStore.fromJson(Json.parseObject(Json.write(AppStore.toJson(r).let { if (old) it - AppStore.SIZING else it })))
+        assertEquals(sized, read(sized, old = false))
+        assertEquals(sized.copy(iconBackground = 0xffffffff.toInt(), iconCutout = IconCutout.NONE), read(sized, old = true))
+        val usual = sized.copy(iconScale = 1f)
+        assertEquals(usual, read(usual, old = true))
+    }
 }

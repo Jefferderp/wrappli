@@ -188,9 +188,9 @@ object IconRules {
 
     /**
      * The whole icon on one layer of [layer] pixels (Android's 108 dp, of which the middle 72 show), by the rule above.
-     * Null when the picture cannot be read.
+     * [size]: the picture larger or smaller than the rule makes it, on the same background. Null when the picture cannot be read.
      */
-    fun layer(png: ByteArray, layer: Int): Bitmap? {
+    fun layer(png: ByteArray, layer: Int, size: Float = 1f): Bitmap? {
         val src = BitmapFactory.decodeByteArray(png, 0, png.size) ?: return null
         val px = pixels(png) ?: return null
         val s = shape(px)
@@ -205,7 +205,7 @@ object IconRules {
                 c.drawColor(plateFor(px))
                 val bw = (s.x1 - s.x0).toFloat(); val bh = (s.y1 - s.y0).toFloat()
                 // Inside the round part Android never cuts (66 of 72 dp), with room around it.
-                val k = vis * .62f / max(bw, bh)
+                val k = vis * .62f / max(bw, bh) * size
                 val w = bw * k; val h = bh * k
                 c.drawBitmap(src, android.graphics.Rect((s.x0 * fx).toInt(), (s.y0 * fy).toInt(), (s.x1 * fx).toInt(), (s.y1 * fy).toInt()),
                     RectF(layer / 2f - w / 2, layer / 2f - h / 2, layer / 2f + w / 2, layer / 2f + h / 2), paint)
@@ -225,6 +225,7 @@ object IconRules {
                         if (r > vis / 2 * .98f) k *= vis / 2 * .98f / r
                     }
                 }
+                k *= size
                 val holes = if (s.outline == Outline.FULL) null else holes(px, s)
                 val cx = (s.x0 + s.x1) / 2f; val cy = (s.y0 + s.y1) / 2f
                 val dst = RectF(layer / 2f - cx * k, layer / 2f - cy * k, layer / 2f + (A - cx) * k, layer / 2f + (A - cy) * k)
