@@ -1291,7 +1291,7 @@ private fun DraftScreen(c: ManagerController, d: Draft) {
             // Without its own color the app shows the background color there; show what the user sees.
             ColorField(stringResource(R.string.main_app_color), d.themeHex.ifEmpty { d.backgroundColor?.let(CssColor::toHex).orEmpty() }, { d.themeHex = it }, siteColors, logoColors = logo)
             IconRow(d.shownIcon) { iconScreen = true }
-            if (d.siteFiles.isNotEmpty()) SwitchRow(stringResource(R.string.files_switch), fileKinds(d.siteFiles), d.openFiles.isNotEmpty()) { d.openFiles = if (it) d.siteFiles.map { h -> h.key } else emptyList() }
+            if (d.siteFiles.isNotEmpty()) FileKindsRow(d.siteFiles, d.openFiles) { d.openFiles = it }
             // Everything else, folded away so a new app is not a wall of settings: the same groups
             // as the app's settings, as starting values.
             Row(
@@ -3042,6 +3042,63 @@ private fun fileKinds(list: List<net.wzmn.wrappli.webmanifest.FileHandler>): Str
 private fun filesSummary(s: AppSettingsState): String {
     val on = s.siteFiles.filter { it.key in s.openFiles }
     return if (on.isEmpty()) stringResource(R.string.def_off) else fileKinds(on)
+}
+
+/**
+ * The new-app form's line for the files the site opens: its name opens the list to choose from, and only
+ * the switch turns it on and off. Turned on with nothing chosen yet, it asks which.
+ */
+@Composable
+private fun FileKindsRow(kinds: List<net.wzmn.wrappli.webmanifest.FileHandler>, chosen: List<String>, onChange: (List<String>) -> Unit) {
+    // Kept while the switch is off, so that turning it on again brings the same choice back.
+    var last by remember(kinds) { mutableStateOf(chosen) }
+    var choosing by remember { mutableStateOf(false) }
+    val on = kinds.filter { it.key in chosen }
+    Row(
+        Modifier.fillMaxWidth().wideRow().clickable { choosing = true }.padding(horizontal = ROW_INSET).padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f).padding(end = 16.dp)) {
+            Text(stringResource(R.string.files_switch), style = MaterialTheme.typography.bodyLarge)
+            Text(fileKinds(on.ifEmpty { kinds }), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        SplitSwitch(on.isNotEmpty()) { if (!it) onChange(emptyList()) else if (last.isEmpty()) choosing = true else onChange(last) }
+    }
+    if (!choosing) return
+    var picked by remember { mutableStateOf(last.toSet()) }
+    AlertDialog(
+        onDismissRequest = { choosing = false },
+        title = { Text(stringResource(R.string.files_switch)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                val all = kinds.all { it.key in picked }
+                if (kinds.size > 1) {
+                    CheckRow(stringResource(android.R.string.selectAll), all) { picked = if (it) kinds.map { h -> h.key }.toSet() else emptySet() }
+                    androidx.compose.material3.HorizontalDivider()
+                }
+                for (h in kinds) CheckRow("\u2066${fileLabel(h)}\u2069", h.key in picked) { picked = if (it) picked + h.key else picked - h.key }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                last = kinds.map { it.key }.filter { it in picked }
+                onChange(last)
+                choosing = false
+            }) { Text(stringResource(android.R.string.ok)) }
+        },
+        dismissButton = { TextButton(onClick = { choosing = false }) { Text(stringResource(android.R.string.cancel)) } },
+    )
+}
+
+@Composable
+private fun CheckRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().toggleable(checked, role = androidx.compose.ui.semantics.Role.Checkbox, onValueChange = onChange).heightIn(min = 48.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Checkbox(checked = checked, onCheckedChange = null)
+        Text(label, Modifier.padding(start = 16.dp), style = MaterialTheme.typography.bodyLarge)
+    }
 }
 
 /** One switch for all the kinds of files the site opens, then a box for each. Off until the user turns it on. */
