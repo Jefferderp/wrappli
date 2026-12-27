@@ -14,4 +14,5 @@
     <string name="style_default_desc">아이콘 고유의 색상입니다. 홈 화면에서는 휴대전화의 아이콘 스타일을 따릅니다.</string>
     <string name="style_minimal_desc">로고를 항상 한 가지 색으로 표시합니다.</string>
     <string name="style_custom_note">휴대전화의 아이콘 스타일이 미니멀이면 홈 화면에 휴대전화 색상이 표시됩니다.</string>
+    <string name="style_shades">명암</string>
 </resources>

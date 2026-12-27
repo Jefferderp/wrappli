@@ -15,17 +15,24 @@ class ThemedIconTest {
     private fun icon(at: (Int, Int) -> Int) = IntArray(n * n) { at(it % n - n / 2, it / n - n / 2) }
     private fun ThemedIcon.Cut.at(x: Int, y: Int) = alpha[(y + n / 2) * n + x + n / 2]
 
-    @Test fun aSignInsideTheLogoIsCutOutOfIt() {
+    @Test fun aSignInsideTheLogoIsAWeakerShade() {
         val c = ThemedIcon.cutOut(icon { x, y -> if (x * x + y * y < 14 * 14) white else if (x in -40..40 && y in -40..40) purple else black }, n)!!
         assertTrue(c.clear)
         assertEquals(255, c.at(30, 0))
-        assertEquals(0, c.at(0, 0))
+        assertTrue(c.at(0, 0) in 40..120)
         assertEquals(0, c.at(60, 0))
     }
 
-    @Test fun aLightPartOnTheLogosEdgeStays() {
+    @Test fun withNoShadesTheSignIsCutOut() {
+        val c = ThemedIcon.cutOut(icon { x, y -> if (x * x + y * y < 14 * 14) white else if (x in -40..40 && y in -40..40) purple else black }, n, flat = true)!!
+        assertEquals(255, c.at(30, 0))
+        assertEquals(0, c.at(0, 0))
+    }
+
+    @Test fun aLightPartOnTheLogosEdgeIsAWeakerShade() {
         val c = ThemedIcon.cutOut(icon { x, y -> if (x in 41..60 && y in -15..15) white else if (x in -40..40 && y in -40..40) purple else black }, n)!!
-        assertEquals(255, c.at(50, 0))
+        assertEquals(255, c.at(0, 0))
+        assertTrue(c.at(50, 0) in 40..120)
     }
 
     @Test fun anIconWithNoLogoHasNoShapeAndAFullOneNoClearShape() {

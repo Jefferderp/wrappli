@@ -14,4 +14,5 @@
     <string name="style_default_desc">アイコン本来の色です。ホーム画面ではスマートフォンのアイコンスタイルに従います。</string>
     <string name="style_minimal_desc">ロゴを常に 1 色で表示します。</string>
     <string name="style_custom_note">スマートフォンのアイコンスタイルがミニマルの場合、ホーム画面にはスマートフォンの色が表示されます。</string>
+    <string name="style_shades">濃淡</string>
 </resources>

@@ -48,7 +48,7 @@ object AppFactory {
         val config = config(context, record)
         val icon = iconPng?.let { Icons.launcherIcon(it, record.iconMaskable, record.effectiveIconBackground, record.iconShape, record.iconBackground != null, record.iconScale, record.iconCutout, record.iconTint, record.iconTintMode) }?.let { i ->
             // The logo in one color: the user's choice, or for launchers that paint all icons so, when it is clear.
-            val shape = runCatching { ThemedIcon.of(i) }.getOrNull()
+            val shape = runCatching { ThemedIcon.of(i, record.minimalLook?.flat == true) }.getOrNull()
             if (shape == null || !(record.iconWallpaper || shape.clear)) i
             else if (record.iconWallpaper && record.iconPlate != null && record.iconInk != null) {
                 // The user's own colors are painted into the icon itself; the wallpaper's are read by Android from the one-color layer.

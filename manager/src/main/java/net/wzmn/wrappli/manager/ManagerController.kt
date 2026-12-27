@@ -570,7 +570,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
     /** [layers] in the wallpaper's colors; null where this Android has no themed icons, or there is no logo to draw. */
     fun themedPreview(layers: net.wzmn.wrappli.apkengine.LauncherIcon?, px: Int = 192, look: MinimalLook? = null): ThemedPreview? {
         if (layers == null || !ThemedIcon.supported) return null
-        val shape = runCatching { ThemedIcon.of(layers) }.onFailure { android.util.Log.w("Wrappli", "themed icon: $it") }.getOrNull() ?: return null
+        val shape = runCatching { ThemedIcon.of(layers, look?.flat == true) }.onFailure { android.util.Log.w("Wrappli", "themed icon: $it") }.getOrNull() ?: return null
         return ThemedIcon.preview(ctx, shape, px, look)?.let { ThemedPreview(it, shape.clear) }
     }
 
@@ -872,6 +872,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
             iconWallpaper = d.iconWallpaper,
             iconPlate = d.minimal.plate,
             iconInk = d.minimal.ink,
+            iconFlat = d.minimal.flat,
             menuStyle = d.menuStyle,
             desktop = d.desktop,
             linkHandlers = d.linkHandlers,
@@ -1305,6 +1306,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
         e.iconShape = IconShape.FULL
         e.iconWallpaper = false
         e.minimal.custom = false
+        e.minimal.flat = false
         e.reset = setOf(Field.LABEL, Field.COLOR, Field.ICON)
         updateEditPreview(e)
     }
@@ -1349,6 +1351,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
             iconWallpaper = e.iconWallpaper,
             iconPlate = e.minimal.plate,
             iconInk = e.minimal.ink,
+            iconFlat = e.minimal.flat,
             menuStyle = e.menuStyle,
             desktop = e.desktop,
             plainHttp = e.plainHttp,

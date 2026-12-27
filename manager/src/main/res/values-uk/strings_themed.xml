@@ -14,4 +14,5 @@
     <string name="style_default_desc">Власні кольори значка. На головному екрані він відповідає стилю значків телефона.</string>
     <string name="style_minimal_desc">Логотип завжди в одному кольорі.</string>
     <string name="style_custom_note">Якщо стиль значків телефона мінімалістичний, на головному екрані будуть кольори телефона.</string>
+    <string name="style_shades">Відтінки</string>
 </resources>

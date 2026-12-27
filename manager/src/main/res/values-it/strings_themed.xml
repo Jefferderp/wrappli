@@ -14,4 +14,5 @@
     <string name="style_default_desc">I colori propri dell\'icona. Nella schermata Home segue lo stile delle icone del telefono.</string>
     <string name="style_minimal_desc">Il logo in un solo colore, sempre.</string>
     <string name="style_custom_note">Se lo stile delle icone del telefono è minimalista, la schermata Home mostra i colori del telefono.</string>
+    <string name="style_shades">Sfumature</string>
 </resources>

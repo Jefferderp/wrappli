@@ -14,4 +14,5 @@
     <string name="style_default_desc">图标本身的颜色。在主屏幕上跟随手机的图标样式。</string>
     <string name="style_minimal_desc">徽标始终为单一颜色。</string>
     <string name="style_custom_note">如果手机的图标样式为极简，主屏幕会显示手机的颜色。</string>
+    <string name="style_shades">深浅层次</string>
 </resources>

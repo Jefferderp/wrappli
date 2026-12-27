@@ -14,4 +14,5 @@
     <string name="style_default_desc">Les couleurs propres à l\'icône. Sur l\'écran d\'accueil, elle suit le style d\'icônes du téléphone.</string>
     <string name="style_minimal_desc">Le logo en une seule couleur, toujours.</string>
     <string name="style_custom_note">Si le style d\'icônes du téléphone est minimaliste, l\'écran d\'accueil affiche les couleurs du téléphone.</string>
+    <string name="style_shades">Nuances</string>
 </resources>

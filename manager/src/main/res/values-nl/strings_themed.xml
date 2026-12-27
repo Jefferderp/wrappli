@@ -14,4 +14,5 @@
     <string name="style_default_desc">De eigen kleuren van het pictogram. Op het startscherm volgt het de pictogramstijl van de telefoon.</string>
     <string name="style_minimal_desc">Het logo altijd in één kleur.</string>
     <string name="style_custom_note">Als de pictogramstijl van de telefoon minimalistisch is, toont het startscherm de kleuren van de telefoon.</string>
+    <string name="style_shades">Tinten</string>
 </resources>

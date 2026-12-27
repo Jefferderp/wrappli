@@ -14,4 +14,5 @@
     <string name="style_default_desc">ألوان الأيقونة نفسها. على الشاشة الرئيسية تتبع نمط أيقونات الهاتف.</string>
     <string name="style_minimal_desc">الشعار بلون واحد دائمًا.</string>
     <string name="style_custom_note">إذا كان نمط أيقونات الهاتف بسيطًا، تعرض الشاشة الرئيسية ألوان الهاتف.</string>
+    <string name="style_shades">تدرجات اللون</string>
 </resources>

@@ -14,4 +14,5 @@
     <string name="style_default_desc">The icon\'s own colors. On the home screen it follows the phone\'s icon style.</string>
     <string name="style_minimal_desc">The logo in one color, always.</string>
     <string name="style_custom_note">If the phone\'s icon style is Minimal, the home screen shows the phone\'s colors instead.</string>
+    <string name="style_shades">Shades</string>
 </resources>

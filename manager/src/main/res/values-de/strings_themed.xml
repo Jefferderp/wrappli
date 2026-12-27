@@ -14,4 +14,5 @@
     <string name="style_default_desc">Die eigenen Farben des Symbols. Auf dem Startbildschirm folgt es dem Symbolstil des Telefons.</string>
     <string name="style_minimal_desc">Das Logo immer in einer Farbe.</string>
     <string name="style_custom_note">Ist der Symbolstil des Telefons minimalistisch, zeigt der Startbildschirm die Farben des Telefons.</string>
+    <string name="style_shades">Farbabstufungen</string>
 </resources>

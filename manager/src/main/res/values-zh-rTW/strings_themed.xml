@@ -14,4 +14,5 @@
     <string name="style_default_desc">圖示本身的顏色。在主畫面上會依照手機的圖示樣式。</string>
     <string name="style_minimal_desc">標誌一律為單一顏色。</string>
     <string name="style_custom_note">如果手機的圖示樣式為極簡，主畫面會顯示手機的顏色。</string>
+    <string name="style_shades">深淺層次</string>
 </resources>

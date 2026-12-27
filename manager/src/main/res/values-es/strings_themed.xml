@@ -14,4 +14,5 @@
     <string name="style_default_desc">Los colores propios del icono. En la pantalla de inicio sigue el estilo de iconos del teléfono.</string>
     <string name="style_minimal_desc">El logotipo en un solo color, siempre.</string>
     <string name="style_custom_note">Si el estilo de iconos del teléfono es minimalista, la pantalla de inicio muestra los colores del teléfono.</string>
+    <string name="style_shades">Tonos</string>
 </resources>

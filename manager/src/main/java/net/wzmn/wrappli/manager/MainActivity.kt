@@ -2529,6 +2529,7 @@ private fun MinimalColorRows(m: MinimalColors, png: ByteArray?, onColors: () -> 
         ColorField(stringResource(R.string.style_logo_color), m.inkHex, { m.inkHex = it; onColors() }, logoColors = logo)
         Text(stringResource(R.string.style_custom_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
+    SwitchRow(stringResource(R.string.style_shades), null, !m.flat) { m.flat = !it; onColors() }
 }
 
 /** What draws the small themed icon on the corner of each icon offered; only while the app's icon is in the wallpaper's colors. */

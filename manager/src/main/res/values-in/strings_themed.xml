@@ -14,4 +14,5 @@
     <string name="style_default_desc">Warna asli ikon. Di layar utama mengikuti gaya ikon ponsel.</string>
     <string name="style_minimal_desc">Logo selalu dalam satu warna.</string>
     <string name="style_custom_note">Jika gaya ikon ponsel minimalis, layar utama menampilkan warna ponsel.</string>
+    <string name="style_shades">Gradasi warna</string>
 </resources>

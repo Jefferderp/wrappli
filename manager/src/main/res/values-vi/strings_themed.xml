@@ -14,4 +14,5 @@
     <string name="style_default_desc">Màu gốc của biểu tượng. Trên màn hình chính, biểu tượng theo kiểu biểu tượng của điện thoại.</string>
     <string name="style_minimal_desc">Logo luôn chỉ có một màu.</string>
     <string name="style_custom_note">Nếu kiểu biểu tượng của điện thoại là tối giản, màn hình chính sẽ dùng màu của điện thoại.</string>
+    <string name="style_shades">Sắc độ</string>
 </resources>

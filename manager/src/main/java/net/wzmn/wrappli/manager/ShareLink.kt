@@ -53,7 +53,7 @@ object ShareLink {
      */
     private val KEYS = listOf(
         "label", "startUrl", "scope", "display", "themeColor",
-        "iconBackground", "iconShape", "iconScale", "iconCutout", "iconTint", "iconTintMode", "iconWallpaper", "iconPlate", "iconInk",
+        "iconBackground", "iconShape", "iconScale", "iconCutout", "iconTint", "iconTintMode", "iconWallpaper", "iconPlate", "iconInk", "iconFlat",
         "desktop", "userAgentMode", "userAgentCustom", "blockedPermissions", "theme", "darkenSites",
         "backgroundPlay", "pictureInPicture", "videoTurn", "fullScreen", "safeBrowsing", "keepNavigationBar",
         "readerAlways", "readerLinks", "tvLinks", "clearOnOpen", "otherSitesBrowser", "otherSubdomains", "linkExceptions", "incognito", "autoRefresh", "autoRefreshEvery", "autoRefreshBackground", "autoRefreshHidden", "headerTap", "headerPull", "menuHidden", "screen2",
@@ -61,7 +61,7 @@ object ShareLink {
         "userHosts",
     )
     /** Fitted to the picture itself: on another one they only spoil it. */
-    private val PICTURE = setOf("iconBackground", "iconScale", "iconCutout", "iconTint", "iconTintMode", "iconWallpaper", "iconPlate", "iconInk")
+    private val PICTURE = setOf("iconBackground", "iconScale", "iconCutout", "iconTint", "iconTintMode", "iconWallpaper", "iconPlate", "iconInk", "iconFlat")
     private val ALWAYS = setOf("label", "startUrl", "scope")
 
     /** A record with only the needed fields: every other at its default. */

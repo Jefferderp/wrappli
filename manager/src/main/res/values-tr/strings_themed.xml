@@ -14,4 +14,5 @@
     <string name="style_default_desc">Simgenin kendi renkleri. Ana ekranda telefonun simge stiline uyar.</string>
     <string name="style_minimal_desc">Logo her zaman tek renkte.</string>
     <string name="style_custom_note">Telefonun simge stili minimalist ise ana ekranda telefonun renkleri görünür.</string>
+    <string name="style_shades">Tonlar</string>
 </resources>

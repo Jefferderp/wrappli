@@ -23,29 +23,32 @@ import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.sin
 
-/** An icon in one color: the plate's and the logo's own colors, or the wallpaper's when null. */
-data class MinimalLook(val plate: Int?, val ink: Int?)
+/** An icon in one color: the plate's and the logo's own colors, or the wallpaper's when null; [flat]: with no shades of it. */
+data class MinimalLook(val plate: Int?, val ink: Int?, val flat: Boolean = false)
 
 /** The colors of the icon in one color while it is being edited. The user's own stay here also while the phone's are chosen. */
 class MinimalColors {
     var custom by mutableStateOf(false)
     var plateHex by mutableStateOf("")
     var inkHex by mutableStateOf("")
+    var flat by mutableStateOf(false)
     val plate: Int? get() = if (custom) CssColor.parse(plateHex) else null
     val ink: Int? get() = if (custom) CssColor.parse(inkHex) else null
-    val look: MinimalLook get() = MinimalLook(plate, ink)
+    val look: MinimalLook get() = MinimalLook(plate, ink, flat)
 
     fun take(r: AppRecord) {
         custom = r.iconPlate != null && r.iconInk != null
         plateHex = r.iconPlate?.let(CssColor::toHex).orEmpty()
         inkHex = r.iconInk?.let(CssColor::toHex).orEmpty()
+        flat = r.iconFlat
     }
 }
 
 /**
  * The icon in the wallpaper's colors, chosen in Wrappli or painted so by the launcher (Android 13 and up): the logo cut
- * out of the launcher icon where it differs from the color around it. Parts closed inside the logo that stand out from it by
- * lightness (a play sign) are cut out of it too.
+ * out of the launcher icon where it differs from the color around it. Its main part is painted in full, and the parts lighter
+ * or darker than that in weaker shades of the same color, so what is drawn inside the logo (a play sign) stays seen. Flat, on
+ * request: no shades, and such parts closed inside the logo are cut out of it.
  */
 object ThemedIcon {
     /** Android gives the wallpaper's colors from 12 on. */
@@ -55,7 +58,7 @@ object ThemedIcon {
     class Shape(val png: ByteArray, val clear: Boolean)
 
     /** Null when there is nothing to draw (an icon of one color). */
-    fun of(icon: LauncherIcon): Shape? {
+    fun of(icon: LauncherIcon, flat: Boolean = false): Shape? {
         val bg = BitmapFactory.decodeByteArray(icon.backgroundPng, 0, icon.backgroundPng.size) ?: return null
         val fg = BitmapFactory.decodeByteArray(icon.foregroundPng, 0, icon.foregroundPng.size) ?: return null
         val whole = Bitmap.createBitmap(N, N, Bitmap.Config.ARGB_8888)
@@ -63,7 +66,7 @@ object ThemedIcon {
         val all = RectF(0f, 0f, N.toFloat(), N.toFloat())
         Canvas(whole).apply { drawBitmap(bg, null, all, paint); drawBitmap(fg, null, all, paint) }
         val px = IntArray(N * N).also { whole.getPixels(it, 0, N, 0, 0, N, N) }
-        val cut = cutOut(px, N) ?: return null
+        val cut = cutOut(px, N, flat) ?: return null
         for (i in px.indices) px[i] = (cut.alpha[i] shl 24) or 0xffffff
         val out = Bitmap.createBitmap(px, N, N, Bitmap.Config.ARGB_8888)
         return Shape(ByteArrayOutputStream().also { out.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray(), cut.clear)
@@ -87,7 +90,7 @@ object ThemedIcon {
     /** [icon] as the app shows it: with [look] its logo in those colors, else as it is. */
     fun shown(ctx: Context, icon: LauncherIcon, look: MinimalLook?): LauncherIcon {
         if (look == null || !supported) return icon
-        val layer = runCatching { of(icon) }.getOrNull()?.let { BitmapFactory.decodeByteArray(it.png, 0, it.png.size) } ?: return icon
+        val layer = runCatching { of(icon, look.flat) }.getOrNull()?.let { BitmapFactory.decodeByteArray(it.png, 0, it.png.size) } ?: return icon
         val (plate, ink) = colors(ctx, look)
         fun png(draw: (Canvas) -> Unit): ByteArray {
             val b = Bitmap.createBitmap(N, N, Bitmap.Config.ARGB_8888)
@@ -110,11 +113,13 @@ object ThemedIcon {
     private const val N = 432
     /** Farther than this from the color around it, a pixel is the logo's. */
     private const val INK = 60
+    /** Up to this far in lightness from the logo's main part, still painted in full. */
+    private const val SAME = 24
 
     internal class Cut(val alpha: IntArray, val clear: Boolean)
 
     /** [px]: the whole icon, [n] by [n] (a multiple of 3), what launchers cut included. Works on plain numbers, for the tests. */
-    internal fun cutOut(px: IntArray, n: Int): Cut? {
+    internal fun cutOut(px: IntArray, n: Int, flat: Boolean = false): Cut? {
         val c = n / 2f
         val r = n / 3f
         // The color around the logo: just inside the launcher's circle, or further in when the user's own shape ends before it.
@@ -148,7 +153,7 @@ object ThemedIcon {
         }
         val two = groups.map { it[1] }.sortedDescending().take(2).sum().toFloat() / inked.size
 
-        cutInner(px, n, far, inked, total, alpha)
+        if (flat) cutInner(px, n, far, inked, total, alpha) else shade(px, inked, alpha)
         return Cut(alpha, clear = even >= 0.8f && share in 0.03f..0.6f && two >= 0.75f)
     }
 
@@ -188,6 +193,19 @@ object ThemedIcon {
         if (x < n - 1) use(i + 1)
         if (i >= n) use(i - n)
         if (i < n * (n - 1)) use(i + n)
+    }
+
+    /** Weakens each pixel by how far its lightness is from the logo's main one, never down to nothing. */
+    private fun shade(px: IntArray, inked: List<Int>, alpha: IntArray) {
+        val light = IntArray(32)
+        for (i in inked) light[luma(px[i]) / 8]++
+        val most = (0 until 32).maxBy { k -> (max(0, k - 3)..minOf(31, k + 3)).sumOf { light[it] } }
+        val main = inked.filter { abs(luma(px[it]) / 8 - most) <= 3 }.map { luma(px[it]) }.average().toInt()
+        for (i in alpha.indices) {
+            if (alpha[i] == 0) continue
+            val away = max(0, abs(luma(px[i]) - main) - SAME) / 150f
+            alpha[i] = (alpha[i] * (1 - minOf(0.75f, away))).toInt()
+        }
     }
 
     private fun luma(p: Int) = ((p shr 16 and 255) * 299 + (p shr 8 and 255) * 587 + (p and 255) * 114) / 1000
