@@ -302,14 +302,15 @@ object Icons {
         IconTintMode.kept(mode)?.let { return tintedBut(b, color, it) }
         val out = Bitmap.createBitmap(b.width, b.height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(out)
-        val blend = when (mode) {
+        if (android.os.Build.VERSION.SDK_INT < 29) blendMode(mode)?.let { return blended(b, color, it) }
+        val blend = if (android.os.Build.VERSION.SDK_INT < 29) null else when (mode) {
             IconTintMode.MULTIPLY -> android.graphics.BlendMode.MULTIPLY
             IconTintMode.SCREEN -> android.graphics.BlendMode.SCREEN
             IconTintMode.OVERLAY -> android.graphics.BlendMode.OVERLAY
             IconTintMode.COLOR -> android.graphics.BlendMode.COLOR
             else -> null
         }
-        if (blend == null) {
+        if (blend == null || android.os.Build.VERSION.SDK_INT < 29) {
             canvas.drawBitmap(b, 0f, 0f, Paint().apply { colorFilter = android.graphics.PorterDuffColorFilter(color, android.graphics.PorterDuff.Mode.SRC_IN) })
             return out
         }
@@ -318,6 +319,38 @@ object Icons {
         canvas.drawBitmap(b, 0f, 0f, Paint().apply { colorFilter = android.graphics.BlendModeColorFilter(color, blend) })
         canvas.drawBitmap(b, 0f, 0f, Paint().apply { xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_IN) })
         return out
+    }
+
+    /** Android 9 has no "Color" blend, and its others are drawn the older way: [tinted]'s modes, pixel by pixel. */
+    private fun blendMode(mode: String): ((FloatArray, FloatArray) -> FloatArray)? {
+        fun each(f: (Float, Float) -> Float) = { p: FloatArray, c: FloatArray -> FloatArray(3) { f(p[it], c[it]) } }
+        fun lum(v: FloatArray) = .3f * v[0] + .59f * v[1] + .11f * v[2]
+        return when (mode) {
+            IconTintMode.MULTIPLY -> each { p, c -> p * c }
+            IconTintMode.SCREEN -> each { p, c -> p + c - p * c }
+            IconTintMode.OVERLAY -> each { p, c -> if (p <= .5f) 2 * p * c else 1 - 2 * (1 - p) * (1 - c) }
+            // The color with the picture's own lightness, brought back into range as the W3C's compositing rules do.
+            IconTintMode.COLOR -> { p, c ->
+                val l = lum(p); val v = FloatArray(3) { c[it] + l - lum(c) }
+                val lo = v.min(); val hi = v.max()
+                if (lo < 0) for (i in 0..2) v[i] = l + (v[i] - l) * l / (l - lo)
+                if (hi > 1) for (i in 0..2) v[i] = l + (v[i] - l) * (1 - l) / (hi - l)
+                v
+            }
+            else -> null
+        }
+    }
+
+    private fun blended(b: Bitmap, color: Int, f: (FloatArray, FloatArray) -> FloatArray): Bitmap {
+        fun parts(p: Int) = floatArrayOf((p shr 16 and 255) / 255f, (p shr 8 and 255) / 255f, (p and 255) / 255f)
+        val w = b.width; val h = b.height
+        val px = IntArray(w * h).also { b.getPixels(it, 0, w, 0, 0, w, h) }
+        val c = parts(color)
+        for (i in px.indices) if (px[i] ushr 24 != 0) {
+            val v = f(parts(px[i]), c)
+            px[i] = (px[i] and 0xff000000.toInt()) or v.fold(0) { a, x -> (a shl 8) or Math.round(x.coerceIn(0f, 1f) * 255) }
+        }
+        return Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888)
     }
 
     /**
