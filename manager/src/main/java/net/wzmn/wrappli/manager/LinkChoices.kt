@@ -6,7 +6,7 @@ import android.content.Context
  * Which of an app's addresses the user wants its links to open in the app, as chosen in Wrappli
  * (a switch per address) or in Android's own "Open by default" page: whichever was changed last
  * counts. The site's own address and the ones the user added are wanted until turned off; the
- * ones the site names or Wrappli found are not, until turned on. When Android's setting differs
+ * ones the site names or Wrappli found, and the address with or without `www.`, are not, until turned on. When Android's setting differs
  * from the choice, Wrappli shows it and sends the user there (only Android can change it).
  *
  * Kept on this phone only (Android's setting is per phone too).
