@@ -80,7 +80,7 @@ object ApkEngine {
     private const val ICON_THEMED = "ic_launcher_themed"
     private const val ICON_PLATE = "icon_plate"
     private const val ICON_WALLPAPER = "ic_launcher_wallpaper"
-    const val MIN_SDK = 29
+    const val MIN_SDK = 28
     const val SPLASH_ICON_BACKGROUND = "splash_icon_background"
 
     fun build(template: File, spec: ShellSpec, key: SigningKey, out: File) {

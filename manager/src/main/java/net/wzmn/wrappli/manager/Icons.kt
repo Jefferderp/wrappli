@@ -302,15 +302,19 @@ object Icons {
         IconTintMode.kept(mode)?.let { return tintedBut(b, color, it) }
         val out = Bitmap.createBitmap(b.width, b.height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(out)
-        if (android.os.Build.VERSION.SDK_INT < 29) blendMode(mode)?.let { return blended(b, color, it) }
-        val blend = if (android.os.Build.VERSION.SDK_INT < 29) null else when (mode) {
+        if (android.os.Build.VERSION.SDK_INT < 29) {
+            blendMode(mode)?.let { return blended(b, color, it) }
+            canvas.drawBitmap(b, 0f, 0f, Paint().apply { colorFilter = android.graphics.PorterDuffColorFilter(color, android.graphics.PorterDuff.Mode.SRC_IN) })
+            return out
+        }
+        val blend = when (mode) {
             IconTintMode.MULTIPLY -> android.graphics.BlendMode.MULTIPLY
             IconTintMode.SCREEN -> android.graphics.BlendMode.SCREEN
             IconTintMode.OVERLAY -> android.graphics.BlendMode.OVERLAY
             IconTintMode.COLOR -> android.graphics.BlendMode.COLOR
             else -> null
         }
-        if (blend == null || android.os.Build.VERSION.SDK_INT < 29) {
+        if (blend == null) {
             canvas.drawBitmap(b, 0f, 0f, Paint().apply { colorFilter = android.graphics.PorterDuffColorFilter(color, android.graphics.PorterDuff.Mode.SRC_IN) })
             return out
         }
