@@ -105,7 +105,8 @@ interface AppSettingsState {
 }
 
 /** The icon as themed icons show it ([ThemedIcon]); [clear]: its logo is recognized that way. */
-class ThemedPreview(val picture: Bitmap, val clear: Boolean)
+/** [plate], [ink]: the icon's own colors, around the logo and the logo's main one. */
+class ThemedPreview(val picture: Bitmap, val clear: Boolean, val plate: Int, val ink: Int)
 
 /** "Icons from the site": the pictures found, while they are looked for. */
 class SiteIconChoices {
@@ -571,7 +572,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
     fun themedPreview(layers: net.wzmn.wrappli.apkengine.LauncherIcon?, px: Int = 192, look: MinimalLook? = null): ThemedPreview? {
         if (layers == null || !ThemedIcon.supported) return null
         val shape = runCatching { ThemedIcon.of(layers, look?.flat == true) }.onFailure { android.util.Log.w("Wrappli", "themed icon: $it") }.getOrNull() ?: return null
-        return ThemedIcon.preview(ctx, shape, px, look)?.let { ThemedPreview(it, shape.clear) }
+        return ThemedIcon.preview(ctx, shape, px, look)?.let { ThemedPreview(it, shape.clear, shape.plate, shape.ink) }
     }
 
     // ---- a shared link ----

@@ -23,6 +23,12 @@ class ThemedIconTest {
         assertEquals(0, c.at(60, 0))
     }
 
+    @Test fun theIconsOwnColorsAreKeptInTheirPlaces() {
+        val c = ThemedIcon.cutOut(icon { x, y -> if (x * x + y * y < 10 * 10) black else if (x in -40..40 && y in -40..40) white else purple }, n)!!
+        assertEquals(purple, c.plate)
+        assertEquals(white, c.ink)
+    }
+
     @Test fun withNoShadesTheSignIsCutOut() {
         val c = ThemedIcon.cutOut(icon { x, y -> if (x * x + y * y < 14 * 14) white else if (x in -40..40 && y in -40..40) purple else black }, n, flat = true)!!
         assertEquals(255, c.at(30, 0))

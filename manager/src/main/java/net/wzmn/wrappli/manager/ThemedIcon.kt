@@ -54,8 +54,8 @@ object ThemedIcon {
     /** Android gives the wallpaper's colors from 12 on. */
     val supported: Boolean get() = Build.VERSION.SDK_INT >= 31
 
-    /** [png]: the one-color layer, as large as the icon's other layers; [clear]: the logo should be recognized by it. */
-    class Shape(val png: ByteArray, val clear: Boolean)
+    /** [png]: the one-color layer, as large as the icon's other layers; [clear]: the logo should be recognized by it; [plate], [ink]: the icon's own colors, around the logo and the logo's main one. */
+    class Shape(val png: ByteArray, val clear: Boolean, val plate: Int, val ink: Int)
 
     /** Null when there is nothing to draw (an icon of one color). */
     fun of(icon: LauncherIcon, flat: Boolean = false): Shape? {
@@ -69,7 +69,7 @@ object ThemedIcon {
         val cut = cutOut(px, N, flat) ?: return null
         for (i in px.indices) px[i] = (cut.alpha[i] shl 24) or 0xffffff
         val out = Bitmap.createBitmap(px, N, N, Bitmap.Config.ARGB_8888)
-        return Shape(ByteArrayOutputStream().also { out.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray(), cut.clear)
+        return Shape(ByteArrayOutputStream().also { out.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray(), cut.clear, cut.plate, cut.ink)
     }
 
     /** As a launcher shows it: the shape on a plate, in the colors Android makes of the wallpaper, light or dark as the phone is. */
@@ -116,7 +116,7 @@ object ThemedIcon {
     /** Up to this far in lightness from the logo's main part, still painted in full. */
     private const val SAME = 24
 
-    internal class Cut(val alpha: IntArray, val clear: Boolean)
+    internal class Cut(val alpha: IntArray, val clear: Boolean, val plate: Int, val ink: Int)
 
     /** [px]: the whole icon, [n] by [n] (a multiple of 3), what launchers cut included. Works on plain numbers, for the tests. */
     internal fun cutOut(px: IntArray, n: Int, flat: Boolean = false): Cut? {
@@ -145,7 +145,8 @@ object ThemedIcon {
 
         // How much of the logo its two main colors make, shades of one color together.
         val bins = HashMap<Int, Int>()
-        for (i in inked) bins.merge(((px[i] shr 16 and 255) / 48 shl 8) or ((px[i] shr 8 and 255) / 48 shl 4) or ((px[i] and 255) / 48), 1, Int::plus)
+        fun bin(p: Int) = ((p shr 16 and 255) / 48 shl 8) or ((p shr 8 and 255) / 48 shl 4) or ((p and 255) / 48)
+        for (i in inked) bins.merge(bin(px[i]), 1, Int::plus)
         val groups = ArrayList<IntArray>()
         for ((bin, count) in bins.entries.sortedByDescending { it.value }) {
             val g = groups.firstOrNull { g -> (0..8 step 4).all { abs((g[0] shr it and 15) - (bin shr it and 15)) <= 1 } }
@@ -153,8 +154,12 @@ object ThemedIcon {
         }
         val two = groups.map { it[1] }.sortedDescending().take(2).sum().toFloat() / inked.size
 
+        val most = bins.maxBy { it.value }.key
+        val main = inked.filter { bin(px[it]) == most }.map { px[it] }
+        val ink = intArrayOf(16, 8, 0).fold(0xff) { c, s -> (c shl 8) or main.map { it shr s and 255 }.average().toInt() }
+
         if (flat) cutInner(px, n, far, inked, total, alpha) else shade(px, inked, alpha)
-        return Cut(alpha, clear = even >= 0.8f && share in 0.03f..0.6f && two >= 0.75f)
+        return Cut(alpha, clear = even >= 0.8f && share in 0.03f..0.6f && two >= 0.75f, plate = back or 0xff000000.toInt(), ink = ink)
     }
 
     /** Clears the parts closed inside the logo whose lightness is far from the logo's main one. */

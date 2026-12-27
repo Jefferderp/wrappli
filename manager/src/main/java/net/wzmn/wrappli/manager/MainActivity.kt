@@ -2485,7 +2485,7 @@ private fun IconScreen(
                 }
                 Text(stringResource(if (wallpaper && themed?.clear != true) R.string.themed_unclear else if (wallpaper) R.string.style_minimal_desc else R.string.style_default_desc),
                     style = MaterialTheme.typography.bodySmall, color = dim)
-                if (wallpaper) MinimalColorRows(minimal, png, onColors)
+                if (wallpaper) MinimalColorRows(minimal, themed, png, onColors)
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), content = actions)
             controls()
@@ -2496,7 +2496,7 @@ private fun IconScreen(
 
 /** The icon in one color: the phone's colors, or the user's own two. */
 @Composable
-private fun MinimalColorRows(m: MinimalColors, png: ByteArray?, onColors: () -> Unit) {
+private fun MinimalColorRows(m: MinimalColors, themed: ThemedPreview?, png: ByteArray?, onColors: () -> Unit) {
     val ctx = LocalContext.current
     val logo = remember(png) { png?.let(Icons::logoColors).orEmpty() }
     SectionLabel(stringResource(R.string.style_colors))
@@ -2504,11 +2504,8 @@ private fun MinimalColorRows(m: MinimalColors, png: ByteArray?, onColors: () -> 
         for (custom in listOf(false, true)) Row(
             Modifier.fillMaxWidth().wideRow().selectable(selected = m.custom == custom, role = androidx.compose.ui.semantics.Role.RadioButton) {
                 if (custom && (CssColor.parse(m.plateHex) == null || CssColor.parse(m.inkHex) == null)) {
-                    // To begin with: the icon's own colors, the logo's told apart from the plate.
-                    val plate = png?.let { runCatching { IconRules.background(it) }.getOrNull() } ?: logo.firstOrNull() ?: ThemedIcon.colors(ctx).first
-                    fun light(c: Int) = android.graphics.Color.luminance(c)
-                    fun contrast(a: Int, b: Int) = (maxOf(light(a), light(b)) + 0.05f) / (minOf(light(a), light(b)) + 0.05f)
-                    val ink = logo.firstOrNull { contrast(it, plate) >= 3f } ?: if (light(plate) > 0.18f) 0xff000000.toInt() else 0xffffffff.toInt()
+                    // To begin with: the icon's own colors as they are in it, the one around the logo and the logo's.
+                    val (plate, ink) = themed?.let { it.plate to it.ink } ?: ThemedIcon.colors(ctx)
                     m.plateHex = CssColor.toHex(plate)
                     m.inkHex = CssColor.toHex(ink)
                 }
