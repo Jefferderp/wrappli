@@ -744,6 +744,6 @@ val AppRecord.linkSchemes: List<String>
     get() = (linkHandlers.map { it.scheme } + registeredPatterns.map { it.scheme }).distinct()
         .take(net.wzmn.wrappli.apkengine.ApkEngine.SCHEME_SLOTS)
 
-/** The app's own address with or without `www.`: registered with it, and shown on one line. */
+/** The app's own address with or without `www.`: registered with it. */
 val AppRecord.wwwTwin: String?
     get() = net.wzmn.wrappli.webmanifest.LinkDomains.wwwTwin(runCatching { java.net.URI(startUrl).host }.getOrNull())?.takeIf { it !in userHosts }
