@@ -143,10 +143,10 @@ object Icons {
      * For the color picker: the plate (where the background color shows, white, to be tinted)
      * and the image over it, both as [preview] draws them. The image is prepared as for a
      * background the user picks (its own solid frame removed), so any tint is what the launcher
-     * will show.
+     * will show. [own]: no background was picked (another color is); the icon on its own one, [automatic] if it has none.
      */
-    fun pickerLayers(iconPng: ByteArray, maskable: Boolean, shape: String, scale: Float, px: Int = 192, cutout: String = IconCutout.UNSET, tint: Int? = null, tintMode: String = IconTintMode.FILL): PickerLayers? {
-        val image = launcherIcon(iconPng, maskable, CssColor.TRANSPARENT, shape, userBackground = true, scale = scale, cutout = cutout, tint = tint, tintMode = tintMode) ?: return null
+    fun pickerLayers(iconPng: ByteArray, maskable: Boolean, shape: String, scale: Float, px: Int = 192, cutout: String = IconCutout.UNSET, tint: Int? = null, tintMode: String = IconTintMode.FILL, own: Boolean = false, automatic: Int? = null): PickerLayers? {
+        val image = launcherIcon(iconPng, maskable, if (own) automatic else CssColor.TRANSPARENT, shape, userBackground = !own, scale = scale, cutout = cutout, tint = tint, tintMode = tintMode) ?: return null
         val blank = png(Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888))
         val plate = launcherIcon(blank, false, 0xffffffff.toInt(), shape, userBackground = false) ?: return null
         return PickerLayers(preview(plate, px), preview(image, px))

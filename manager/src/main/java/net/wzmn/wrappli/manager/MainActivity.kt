@@ -1243,7 +1243,7 @@ private fun DraftScreen(c: ManagerController, d: Draft) {
             val imageColors by produceState(emptyList<Int>(), d.iconPng, d.iconCutout, d.iconBgHex.isNotEmpty()) {
                 value = d.iconPng?.let { png -> withContext(Dispatchers.Default) { Icons.imageColors(png, d.iconCutout, d.iconBgHex.isNotEmpty()) } }.orEmpty()
             }
-            if (!d.iconWallpaper) IconTintField(d.iconTintHex, d.iconTintMode, logo, imageColors, { t, m -> iconOnColor(d.iconPng, d.iconMaskable, d.iconShape, d.iconScale, CssColor.parse(d.iconBgHex) ?: d.backgroundColor, d.iconCutout, t, m) }, { d.iconTintMode = it; c.updateDraftPreview(d) }) { d.iconTintHex = it; c.updateDraftPreview(d) }
+            if (!d.iconWallpaper) IconTintField(d.iconTintHex, d.iconTintMode, logo, imageColors, { t, m -> iconOnColor(d.iconPng, d.iconMaskable, d.iconShape, d.iconScale, CssColor.parse(d.iconBgHex) ?: d.backgroundColor, d.iconCutout, t, m, own = CssColor.parse(d.iconBgHex) == null) }, { d.iconTintMode = it; c.updateDraftPreview(d) }) { d.iconTintHex = it; c.updateDraftPreview(d) }
         }
         return
     }
@@ -2060,7 +2060,7 @@ internal fun EditScreen(c: ManagerController, e: EditState, onBack: () -> Unit, 
                 val imageColors by produceState(emptyList<Int>(), e.iconPng, e.iconCutout, e.iconBgHex.isNotEmpty()) {
                     value = e.iconPng?.let { png -> withContext(Dispatchers.Default) { Icons.imageColors(png, e.iconCutout, e.iconBgHex.isNotEmpty()) } }.orEmpty()
                 }
-                if (!e.iconWallpaper) IconTintField(e.iconTintHex, e.iconTintMode, logo, imageColors, { t, m -> iconOnColor(e.iconPng, e.iconMaskable, e.iconShape, e.iconScale, CssColor.parse(e.iconBgHex) ?: e.siteBackground, e.iconCutout, t, m) }, { e.iconTintMode = it; c.updateEditPreview(e) }) { e.iconTintHex = it; c.updateEditPreview(e) }
+                if (!e.iconWallpaper) IconTintField(e.iconTintHex, e.iconTintMode, logo, imageColors, { t, m -> iconOnColor(e.iconPng, e.iconMaskable, e.iconShape, e.iconScale, CssColor.parse(e.iconBgHex) ?: e.siteBackground, e.iconCutout, t, m, own = CssColor.parse(e.iconBgHex) == null) }, { e.iconTintMode = it; c.updateEditPreview(e) }) { e.iconTintHex = it; c.updateEditPreview(e) }
             }
         }
         SettingsPage.OPEN_LINKS -> {
@@ -2743,9 +2743,9 @@ internal fun SwitchRow(label: String, supporting: String?, checked: Boolean, onC
  */
 /** The icon prepared for the color picker; follows the form's icon, shape and size. */
 @Composable
-private fun iconOnColor(png: ByteArray?, maskable: Boolean, shape: String, scale: Float, automatic: Int?, cutout: String = IconCutout.UNSET, tint: Int? = null, tintMode: String = IconTintMode.FILL): IconOnColor? {
-    val layers by produceState<Icons.PickerLayers?>(null, png, maskable, shape, scale, cutout, tint, tintMode) {
-        value = png?.let { withContext(Dispatchers.Default) { Icons.pickerLayers(it, maskable, shape, scale, cutout = cutout, tint = tint, tintMode = tintMode) } }
+private fun iconOnColor(png: ByteArray?, maskable: Boolean, shape: String, scale: Float, automatic: Int?, cutout: String = IconCutout.UNSET, tint: Int? = null, tintMode: String = IconTintMode.FILL, own: Boolean = false): IconOnColor? {
+    val layers by produceState<Icons.PickerLayers?>(null, png, maskable, shape, scale, cutout, tint, tintMode, own, automatic) {
+        value = png?.let { withContext(Dispatchers.Default) { Icons.pickerLayers(it, maskable, shape, scale, cutout = cutout, tint = tint, tintMode = tintMode, own = own, automatic = automatic) } }
     }
     val l = layers ?: return null
     return remember(l, automatic) { IconOnColor(l.plate.asImageBitmap(), l.image.asImageBitmap(), automatic ?: Icons.DEFAULT_BACKGROUND) }
