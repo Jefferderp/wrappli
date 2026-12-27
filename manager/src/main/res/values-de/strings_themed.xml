@@ -6,4 +6,5 @@
     <string name="themed_note_98">Das App-Symbol kann die Farben des Hintergrundbilds haben: in den Einstellungen der App, beim Symbol.</string>
     <string name="away_note_99">Eine Seite, deren Laden abbrach, während die App nicht auf dem Bildschirm war, lädt bei der Rückkehr neu, statt einen Fehler zu zeigen.</string>
     <string name="video_note_100">Nach einem Video im Vollbild landest du wieder an derselben Stelle der Seite, nicht mehr am Anfang.</string>
+    <string name="video_note_101">Dreht sich der Bildschirm bei einem Vollbildvideo, ist das Bild nicht mehr abgeschnitten oder an der falschen Stelle.</string>
 </resources>

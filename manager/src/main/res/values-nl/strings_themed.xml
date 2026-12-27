@@ -6,4 +6,5 @@
     <string name="themed_note_98">Het app-icoon kan de kleuren van de achtergrond krijgen: in de instellingen van de app, bij het icoon.</string>
     <string name="away_note_99">Een pagina waarvan het laden werd afgebroken terwijl de app niet op het scherm was, laadt opnieuw als je terugkomt, in plaats van een fout te tonen.</string>
     <string name="video_note_100">Na een video op volledig scherm kom je terug op de plek waar je op de pagina was, niet bovenaan.</string>
+    <string name="video_note_101">Als het scherm draait bij een video op volledig scherm, is het beeld niet meer afgesneden of op de verkeerde plek.</string>
 </resources>

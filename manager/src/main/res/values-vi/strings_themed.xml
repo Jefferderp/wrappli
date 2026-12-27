@@ -6,4 +6,5 @@
     <string name="themed_note_98">Biểu tượng ứng dụng có thể theo màu hình nền: trong cài đặt của ứng dụng, ở mục biểu tượng.</string>
     <string name="away_note_99">Trang bị ngắt tải khi ứng dụng không ở trên màn hình sẽ tải lại khi bạn quay lại, thay vì báo lỗi.</string>
     <string name="video_note_100">Khi thoát video toàn màn hình, bạn trở lại đúng vị trí đang xem trên trang, không phải đầu trang.</string>
+    <string name="video_note_101">Khi màn hình xoay trong video toàn màn hình, hình ảnh không còn bị cắt hoặc hiện sai vị trí.</string>
 </resources>

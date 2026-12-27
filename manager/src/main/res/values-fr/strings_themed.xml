@@ -6,4 +6,5 @@
     <string name="themed_note_98">L’icône de l’application peut prendre les couleurs du fond d’écran : dans les paramètres de l’application, à l’icône.</string>
     <string name="away_note_99">Une page dont le chargement a été coupé pendant que l’application n’était pas à l’écran se recharge à votre retour, au lieu d’afficher une erreur.</string>
     <string name="video_note_100">En quittant une vidéo en plein écran, vous revenez à l’endroit de la page où vous étiez, et non en haut.</string>
+    <string name="video_note_101">Quand l’écran pivote pendant une vidéo en plein écran, l’image n’apparaît plus coupée ni mal placée.</string>
 </resources>

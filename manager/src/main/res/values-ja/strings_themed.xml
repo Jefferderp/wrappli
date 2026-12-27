@@ -6,4 +6,5 @@
     <string name="themed_note_98">アプリのアイコンを壁紙の色にできます（アプリの設定のアイコン画面）。</string>
     <string name="away_note_99">アプリが画面に表示されていない間に読み込みが途切れたページは、戻ったときにエラーを表示せず再読み込みされます。</string>
     <string name="video_note_100">全画面の動画を閉じると、ページの先頭ではなく、元の位置に戻ります。</string>
+    <string name="video_note_101">全画面の動画で画面が回転するとき、映像が途切れたり、違う場所に表示されたりしなくなりました。</string>
 </resources>

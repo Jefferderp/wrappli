@@ -6,4 +6,5 @@
     <string name="themed_note_98">Ikon aplikasi bisa memakai warna wallpaper: di setelan aplikasi, pada ikon.</string>
     <string name="away_note_99">Halaman yang pemuatannya terputus saat aplikasi tidak di layar dimuat ulang ketika Anda kembali, alih-alih menampilkan kesalahan.</string>
     <string name="video_note_100">Keluar dari video layar penuh mengembalikan Anda ke posisi semula di halaman, bukan ke bagian atas.</string>
+    <string name="video_note_101">Saat layar berputar pada video layar penuh, gambar tidak lagi terpotong atau muncul di tempat yang salah.</string>
 </resources>
