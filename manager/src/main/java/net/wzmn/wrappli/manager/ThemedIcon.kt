@@ -12,12 +12,35 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
 import android.graphics.RectF
 import android.os.Build
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import net.wzmn.wrappli.apkengine.LauncherIcon
+import net.wzmn.wrappli.webmanifest.CssColor
 import java.io.ByteArrayOutputStream
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.sin
+
+/** An icon in one color: the plate's and the logo's own colors, or the wallpaper's when null. */
+data class MinimalLook(val plate: Int?, val ink: Int?)
+
+/** The colors of the icon in one color while it is being edited. The user's own stay here also while the phone's are chosen. */
+class MinimalColors {
+    var custom by mutableStateOf(false)
+    var plateHex by mutableStateOf("")
+    var inkHex by mutableStateOf("")
+    val plate: Int? get() = if (custom) CssColor.parse(plateHex) else null
+    val ink: Int? get() = if (custom) CssColor.parse(inkHex) else null
+    val look: MinimalLook get() = MinimalLook(plate, ink)
+
+    fun take(r: AppRecord) {
+        custom = r.iconPlate != null && r.iconInk != null
+        plateHex = r.iconPlate?.let(CssColor::toHex).orEmpty()
+        inkHex = r.iconInk?.let(CssColor::toHex).orEmpty()
+    }
+}
 
 /**
  * The icon in the wallpaper's colors, chosen in Wrappli or painted so by the launcher (Android 13 and up): the logo cut
@@ -47,9 +70,9 @@ object ThemedIcon {
     }
 
     /** As a launcher shows it: the shape on a plate, in the colors Android makes of the wallpaper, light or dark as the phone is. */
-    fun preview(ctx: Context, shape: Shape, px: Int = 192): Bitmap? {
+    fun preview(ctx: Context, shape: Shape, px: Int = 192, look: MinimalLook? = null): Bitmap? {
         val layer = BitmapFactory.decodeByteArray(shape.png, 0, shape.png.size) ?: return null
-        val (plate, ink) = colors(ctx)
+        val (plate, ink) = colors(ctx, look)
         val out = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
         val c = Canvas(out)
         c.clipPath(Path().apply { addCircle(px / 2f, px / 2f, px / 2f, Path.Direction.CW) })
@@ -61,11 +84,11 @@ object ThemedIcon {
         return out
     }
 
-    /** [icon] as the app shows it: with [wallpaper] its logo in the wallpaper's colors of now, else as it is. */
-    fun shown(ctx: Context, icon: LauncherIcon, wallpaper: Boolean): LauncherIcon {
-        if (!wallpaper || !supported) return icon
+    /** [icon] as the app shows it: with [look] its logo in those colors, else as it is. */
+    fun shown(ctx: Context, icon: LauncherIcon, look: MinimalLook?): LauncherIcon {
+        if (look == null || !supported) return icon
         val layer = runCatching { of(icon) }.getOrNull()?.let { BitmapFactory.decodeByteArray(it.png, 0, it.png.size) } ?: return icon
-        val (plate, ink) = colors(ctx)
+        val (plate, ink) = colors(ctx, look)
         fun png(draw: (Canvas) -> Unit): ByteArray {
             val b = Bitmap.createBitmap(N, N, Bitmap.Config.ARGB_8888)
             draw(Canvas(b))
@@ -75,7 +98,8 @@ object ThemedIcon {
     }
 
     /** Plate and shape, as Android's own launcher takes them. The phone's own light or dark, not Wrappli's: it is about the home screen. */
-    private fun colors(ctx: Context): Pair<Int, Int> {
+    fun colors(ctx: Context, look: MinimalLook? = null): Pair<Int, Int> {
+        if (look?.plate != null && look.ink != null) return look.plate to look.ink
         val dark = Resources.getSystem().configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
         if (Build.VERSION.SDK_INT < 31) return if (dark) 0xff1f3a4a.toInt() to 0xffb7dcf0.toInt() else 0xffc5e7fa.toInt() to 0xff0b4f6c.toInt()
         return if (dark) ctx.getColor(android.R.color.system_accent2_800) to ctx.getColor(android.R.color.system_accent1_200)

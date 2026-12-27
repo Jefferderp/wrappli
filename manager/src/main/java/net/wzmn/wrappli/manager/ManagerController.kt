@@ -176,6 +176,7 @@ class Draft(val inputUrl: String) : AppSettingsState {
     var iconTintHex by mutableStateOf("")
     var iconTintMode by mutableStateOf(IconTintMode.FILL)
     var iconWallpaper by mutableStateOf(false)
+    val minimal = MinimalColors()
     var themed by mutableStateOf<ThemedPreview?>(null)
     /** The icon chosen: its own colors or the wallpaper's. */
     val shownIcon get() = themed?.picture?.takeIf { iconWallpaper } ?: preview
@@ -251,6 +252,7 @@ class EditState(record0: AppRecord, icon: ByteArray?, val copiedFrom: String? = 
     var iconTintHex by mutableStateOf(record.iconTint?.let(CssColor::toHex).orEmpty())
     var iconTintMode by mutableStateOf(record.iconTintMode)
     var iconWallpaper by mutableStateOf(record.iconWallpaper)
+    val minimal = MinimalColors().also { it.take(record) }
     var themed by mutableStateOf<ThemedPreview?>(null)
     /** The icon chosen: its own colors or the wallpaper's. */
     val shownIcon get() = themed?.picture?.takeIf { iconWallpaper } ?: preview
@@ -511,7 +513,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
             val (a, p) = withContext(Dispatchers.IO) {
                 val records = AppStore.all(ctx)
                 AppsWidget.refresh(ctx)
-                val rows = AppOrder.sort(ctx, records) { it.packageName }.map { r -> AppRow(r, isInstalled(r.packageName), iconPreview(AppStore.icon(ctx, r.packageName), r.iconMaskable, r.effectiveIconBackground, r.iconShape, r.iconBackground != null, r.iconScale, r.iconCutout, r.iconTint, r.iconTintMode, r.iconWallpaper)) }
+                val rows = AppOrder.sort(ctx, records) { it.packageName }.map { r -> AppRow(r, isInstalled(r.packageName), iconPreview(AppStore.icon(ctx, r.packageName), r.iconMaskable, r.effectiveIconBackground, r.iconShape, r.iconBackground != null, r.iconScale, r.iconCutout, r.iconTint, r.iconTintMode, r.minimalLook)) }
                 val byPkg = records.associateBy { it.packageName }
                 // An app removed from the phone has nothing to update: its card waits until it is back.
                 val installedPkgs = rows.filter { it.installed }.map { it.record.packageName }.toSet()
@@ -524,7 +526,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
                         AppStore.deletePending(ctx, u.packageName)
                         return@mapNotNull null
                     }
-                    PendingRow(u, r, iconPreview(AppStore.pendingIcon(ctx, u.packageName) ?: AppStore.icon(ctx, u.packageName), u.iconMaskable, r.iconBackground ?: u.site.backgroundColor, r.iconShape, r.iconBackground != null, r.iconScale, r.iconCutout, r.iconTint, r.iconTintMode, r.iconWallpaper), changes)
+                    PendingRow(u, r, iconPreview(AppStore.pendingIcon(ctx, u.packageName) ?: AppStore.icon(ctx, u.packageName), u.iconMaskable, r.iconBackground ?: u.site.backgroundColor, r.iconShape, r.iconBackground != null, r.iconScale, r.iconCutout, r.iconTint, r.iconTintMode, r.minimalLook), changes)
                 }
                 val current = AppFactory.templateVersion(ctx)
                 Triple(rows, pend, rows.filter {
@@ -559,17 +561,17 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
     }
 
     /** As the launcher will show it; without an icon, the template's own (what the app gets then). */
-    private fun iconPreview(png: ByteArray?, maskable: Boolean, bg: Int?, shape: String = IconShape.FULL, userBackground: Boolean = true, scale: Float = 1f, cutout: String = IconCutout.UNSET, tint: Int? = null, tintMode: String = IconTintMode.FILL, wallpaper: Boolean = false): Bitmap? =
-        iconLayers(png, maskable, bg, shape, userBackground, scale, cutout, tint, tintMode)?.let { ThemedIcon.shown(ctx, it, wallpaper) }?.let { Icons.preview(it) }
+    private fun iconPreview(png: ByteArray?, maskable: Boolean, bg: Int?, shape: String = IconShape.FULL, userBackground: Boolean = true, scale: Float = 1f, cutout: String = IconCutout.UNSET, tint: Int? = null, tintMode: String = IconTintMode.FILL, look: MinimalLook? = null): Bitmap? =
+        iconLayers(png, maskable, bg, shape, userBackground, scale, cutout, tint, tintMode)?.let { ThemedIcon.shown(ctx, it, look) }?.let { Icons.preview(it) }
 
     private fun iconLayers(png: ByteArray?, maskable: Boolean, bg: Int?, shape: String, userBackground: Boolean, scale: Float, cutout: String, tint: Int?, tintMode: String) =
         png?.let { Icons.launcherIcon(it, maskable, bg, shape, userBackground, scale, cutout, tint, tintMode) } ?: AppFactory.placeholderIcon(ctx)
 
     /** [layers] in the wallpaper's colors; null where this Android has no themed icons, or there is no logo to draw. */
-    fun themedPreview(layers: net.wzmn.wrappli.apkengine.LauncherIcon?, px: Int = 192): ThemedPreview? {
+    fun themedPreview(layers: net.wzmn.wrappli.apkengine.LauncherIcon?, px: Int = 192, look: MinimalLook? = null): ThemedPreview? {
         if (layers == null || !ThemedIcon.supported) return null
         val shape = runCatching { ThemedIcon.of(layers) }.onFailure { android.util.Log.w("Wrappli", "themed icon: $it") }.getOrNull() ?: return null
-        return ThemedIcon.preview(ctx, shape, px)?.let { ThemedPreview(it, shape.clear) }
+        return ThemedIcon.preview(ctx, shape, px, look)?.let { ThemedPreview(it, shape.clear) }
     }
 
     // ---- a shared link ----
@@ -600,7 +602,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
                 SiteFetcher.sameSite(u.host, host) -> u.buildUpon().authority(host).build()
                 else -> return@mapNotNull null
             }
-            AppRow(r, true, iconPreview(AppStore.icon(ctx, r.packageName), r.iconMaskable, r.effectiveIconBackground, r.iconShape, r.iconBackground != null, r.iconScale, r.iconCutout, r.iconTint, r.iconTintMode, r.iconWallpaper)) to target
+            AppRow(r, true, iconPreview(AppStore.icon(ctx, r.packageName), r.iconMaskable, r.effectiveIconBackground, r.iconShape, r.iconBackground != null, r.iconScale, r.iconCutout, r.iconTint, r.iconTintMode, r.minimalLook)) to target
         }
     }
 
@@ -806,7 +808,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
         scope.launch {
             val layers = withContext(Dispatchers.Default) { iconLayers(png, maskable, bg, shape, d.iconBgHex.isNotEmpty(), k, cut, tint, tintMode) }
             d.preview = layers?.let { withContext(Dispatchers.Default) { Icons.preview(it) } }
-            d.themed = withContext(Dispatchers.Default) { themedPreview(layers) }
+            d.themed = withContext(Dispatchers.Default) { themedPreview(layers, look = d.minimal.look) }
         }
     }
 
@@ -868,6 +870,8 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
             iconTint = CssColor.parse(d.iconTintHex),
             iconTintMode = d.iconTintMode,
             iconWallpaper = d.iconWallpaper,
+            iconPlate = d.minimal.plate,
+            iconInk = d.minimal.ink,
             menuStyle = d.menuStyle,
             desktop = d.desktop,
             linkHandlers = d.linkHandlers,
@@ -1037,7 +1041,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
         scope.launch {
             val layers = withContext(Dispatchers.Default) { iconLayers(png, maskable, bg, shape, e.iconBgHex.isNotEmpty(), k, cut, tint, tintMode) }
             e.preview = layers?.let { withContext(Dispatchers.Default) { Icons.preview(it) } }
-            e.themed = withContext(Dispatchers.Default) { themedPreview(layers) }
+            e.themed = withContext(Dispatchers.Default) { themedPreview(layers, look = e.minimal.look) }
         }
     }
 
@@ -1267,6 +1271,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
         e.iconTintHex = r.iconTint?.let(CssColor::toHex).orEmpty()
         e.iconTintMode = r.iconTintMode
         e.iconWallpaper = r.iconWallpaper
+        e.minimal.take(r)
         e.linkHandlers = r.linkHandlers
         e.plainHttp = r.plainHttp
         e.reset = e.reset.filter { it == Field.COLOR }.toSet()
@@ -1299,6 +1304,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
         e.iconTintMode = IconTintMode.FILL
         e.iconShape = IconShape.FULL
         e.iconWallpaper = false
+        e.minimal.custom = false
         e.reset = setOf(Field.LABEL, Field.COLOR, Field.ICON)
         updateEditPreview(e)
     }
@@ -1341,6 +1347,8 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
             iconTint = CssColor.parse(e.iconTintHex),
             iconTintMode = e.iconTintMode,
             iconWallpaper = e.iconWallpaper,
+            iconPlate = e.minimal.plate,
+            iconInk = e.minimal.ink,
             menuStyle = e.menuStyle,
             desktop = e.desktop,
             plainHttp = e.plainHttp,
@@ -1445,7 +1453,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
         if (!Uri.parse(record.startUrl).host.equals(Uri.parse(r.startUrl).host, ignoreCase = true)) return true
         if (record.iconMaskable != r.iconMaskable || record.iconBackground != r.iconBackground || record.iconShape != r.iconShape ||
             record.iconScale != r.iconScale || record.iconCutout != r.iconCutout || record.iconTint != r.iconTint ||
-            record.iconTintMode != r.iconTintMode || record.iconWallpaper != r.iconWallpaper
+            record.iconTintMode != r.iconTintMode || record.minimalLook != r.minimalLook
         ) return true
         // The launcher icon is drawn from the site's background color when the user chose none.
         if (r.iconBackground == null && record.backgroundColor != r.backgroundColor) return true

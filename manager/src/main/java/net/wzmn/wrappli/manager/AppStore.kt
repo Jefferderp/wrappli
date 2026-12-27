@@ -112,6 +112,9 @@ data class AppRecord(
     val iconTintMode: String = IconTintMode.FILL,
     /** The icon is always its logo in the wallpaper's colors ([ThemedIcon]); false = its own colors, and the wallpaper's only where the launcher paints all icons so. */
     val iconWallpaper: Boolean = false,
+    /** With [iconWallpaper]: the user's own colors for it, the plate's and the logo's; both null = the wallpaper's. */
+    val iconPlate: Int? = null,
+    val iconInk: Int? = null,
     /** Where the app shows its page menu (copy link, share…): [MenuStyle]. */
     val menuStyle: String = MenuStyle.HEADER,
     /** Show the site as on a computer: desktop user agent, wide page. */
@@ -237,6 +240,9 @@ data class AppRecord(
     val createdAt: Long,
     val updatedAt: Long,
 )
+
+/** How the icon in one color is painted; null = the icon's own colors. */
+val AppRecord.minimalLook: MinimalLook? get() = if (iconWallpaper) MinimalLook(iconPlate, iconInk) else null
 
 /** The user chose the icon or changed how it looks (its background, size, shape, colors…): the site's icons are never offered instead. */
 val AppRecord.iconIsUsers: Boolean get() = Field.ICON in overrides || iconBackground != null || iconShape != IconShape.FULL || iconScale != 1f ||
@@ -579,7 +585,7 @@ object AppStore {
     internal fun toJson(r: AppRecord) = mapOf(
         "packageName" to r.packageName, "label" to r.label, "startUrl" to r.startUrl, "scope" to r.scope,
         "display" to r.display, "themeColor" to color(r.themeColor), "backgroundColor" to color(r.backgroundColor),
-        "iconMaskable" to r.iconMaskable, "iconBackground" to color(r.iconBackground), "iconShape" to r.iconShape, "iconScale" to r.iconScale, SIZING to SIZING_ALL, "iconCutout" to r.iconCutout, "iconFromFile" to r.iconFromFile, "iconTint" to color(r.iconTint), "iconTintMode" to r.iconTintMode, "iconWallpaper" to r.iconWallpaper,
+        "iconMaskable" to r.iconMaskable, "iconBackground" to color(r.iconBackground), "iconShape" to r.iconShape, "iconScale" to r.iconScale, SIZING to SIZING_ALL, "iconCutout" to r.iconCutout, "iconFromFile" to r.iconFromFile, "iconTint" to color(r.iconTint), "iconTintMode" to r.iconTintMode, "iconWallpaper" to r.iconWallpaper, "iconPlate" to color(r.iconPlate), "iconInk" to color(r.iconInk),
         "menuStyle" to r.menuStyle, "desktop" to r.desktop, "plainHttp" to r.plainHttp, "userAgentMode" to r.userAgentMode, "userAgentCustom" to r.userAgentCustom, "blockedPermissions" to r.blockedPermissions.sorted(), "theme" to r.theme, "darkenSites" to r.darkenSites, "backgroundPlay" to r.backgroundPlay, "pictureInPicture" to r.pictureInPicture, "videoTurn" to r.videoTurn, "fullScreen" to r.fullScreen, "safeBrowsing" to r.safeBrowsing, "keepNavigationBar" to r.keepNavigationBar, "readerAlways" to r.readerAlways, "readerLinks" to r.readerLinks, "tvLinks" to r.tvLinks, "clearOnOpen" to r.clearOnOpen, "otherSitesBrowser" to r.otherSitesBrowser, "otherSubdomains" to r.otherSubdomains, "linkExceptions" to net.wzmn.wrappli.webmanifest.LinkException.toJson(r.linkExceptions), "siteFiles" to net.wzmn.wrappli.webmanifest.FileHandler.toJson(r.siteFiles), "openFiles" to r.openFiles, "incognito" to r.incognito, "passkeys" to r.passkeys, "passwords" to r.passwords, "passwordsAuto" to r.passwordsAuto, "offlineCopy" to r.offlineCopy, "offlineOnly" to r.offlineOnly, "autoRefresh" to r.autoRefresh, "autoRefreshEvery" to r.autoRefreshEvery, "autoRefreshBackground" to r.autoRefreshBackground, "autoRefreshSaver" to r.autoRefreshSaver, "autoRefreshHidden" to r.autoRefreshHidden, "headerTap" to r.headerTap, "headerPull" to r.headerPull, "menuHidden" to r.menuHidden, "screen2" to true, "localFile" to r.localFile, "cameraSpace" to r.cameraSpace, "cameraSpaceTall" to r.cameraSpaceTall, "appLock" to r.appLock, "appLockAfter" to r.appLockAfter, "language" to r.language, "headerShown" to r.headerShown, "showAddress" to r.showAddress, "pullAction" to r.pullAction, "pullOn" to r.pullOn, "blockAds" to r.blockAds, "linkHandlers" to LinkHandler.toJson(r.linkHandlers), "extraHosts" to r.extraHosts, "userHosts" to r.userHosts, "siteHosts" to r.siteHosts, "builtHosts" to r.builtHosts, "linkPatterns" to net.wzmn.wrappli.webmanifest.LinkPattern.toJson(r.linkPatterns), "versionCode" to r.versionCode, "needsMetadata" to r.needsMetadata,
         "site" to snapshotJson(r.site), "templateVersion" to r.templateVersion, "notesSeen" to r.notesSeen, "declinedIcons" to r.declinedIcons, "overrides" to r.overrides.sorted(), "createdAt" to r.createdAt, "updatedAt" to r.updatedAt,
     )
@@ -601,6 +607,8 @@ object AppStore {
         iconTint = CssColor.parse(m["iconTint"] as? String),
         iconTintMode = m["iconTintMode"] as? String ?: IconTintMode.FILL,
         iconWallpaper = m["iconWallpaper"] == true,
+        iconPlate = CssColor.parse(m["iconPlate"] as? String),
+        iconInk = CssColor.parse(m["iconInk"] as? String),
         // "button" was a floating button, since removed: those apps get the header.
         menuStyle = when {
             m["menuStyle"] in listOf(MenuStyle.NONE, MenuStyle.TAB_TOP, MenuStyle.TAB_BOTTOM) -> m["menuStyle"] as String

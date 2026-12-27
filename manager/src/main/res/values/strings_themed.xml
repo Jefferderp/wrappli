@@ -7,4 +7,11 @@
     <string name="away_note_99">A page whose loading was cut off while the app was not on the screen loads again when you come back, instead of showing an error.</string>
     <string name="video_note_100">Leaving a full-screen video returns you to the place in the page where you were, not to its top.</string>
     <string name="video_note_101">Turning the screen under a full-screen video is clean: no cut or misplaced picture on the way.</string>
+    <string name="style_title">Style</string>
+    <string name="style_colors">Colors</string>
+    <string name="style_phone_colors">Phone colors</string>
+    <string name="style_logo_color">Logo color</string>
+    <string name="style_default_desc">The icon\'s own colors. On the home screen it follows the phone\'s icon style.</string>
+    <string name="style_minimal_desc">The logo in one color, always.</string>
+    <string name="style_custom_note">If the phone\'s icon style is Minimal, the home screen shows the phone\'s colors instead.</string>
 </resources>

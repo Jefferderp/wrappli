@@ -167,7 +167,8 @@ object SiteFetcher {
                 }
             }.mapNotNull { it.await() }
         }
-        val touch = pages.distinctBy { android.net.Uri.parse(it).encodedAuthority }.mapNotNull { p ->
+        // Also when the page itself was refused (a bot check: rotter.net): the picture often is not.
+        val touch = (pages + url).distinctBy { android.net.Uri.parse(it).encodedAuthority }.mapNotNull { p ->
             touchIcon(p, refs.keys) { u -> withContext(Dispatchers.IO) { runCatching { get(context, u, ua, MAX_ICON)?.second }.getOrNull() } }
         }
         if (svg.isNotEmpty()) onFirst(first + touch)
@@ -215,7 +216,9 @@ object SiteFetcher {
         val engine = WebSettings.getDefaultUserAgent(context)
         // Asked for by the user: also the icons further down the phone page's list, past the first one taken.
         return largerIcon(context, url, than, net.wzmn.wrappli.webmanifest.UserAgents.desktopLike(engine))
-            ?: if (alsoPhone) largerIcon(context, url, than, net.wzmn.wrappli.webmanifest.UserAgents.chromeLike(engine)) else null
+            ?: (if (alsoPhone) largerIcon(context, url, than, net.wzmn.wrappli.webmanifest.UserAgents.chromeLike(engine)) else null)
+            // The page refused Wrappli (a bot check), which the picture itself may not.
+            ?: touchIcon(url, emptyList()) { file(context, it, MAX_ICON) }?.takeIf { iconShaped(it.png) && iconSide(it.png) > than }?.let { LargerIcon(it.url, it.png, false) }
     }
 
     private suspend fun largerIcon(context: Context, url: String, than: Int, ua: String): LargerIcon? {

@@ -7,4 +7,11 @@
     <string name="away_note_99">Una página cuya carga se cortó mientras la app no estaba en pantalla se vuelve a cargar al regresar, en lugar de mostrar un error.</string>
     <string name="video_note_100">Al salir de un vídeo a pantalla completa vuelves al lugar de la página donde estabas, no al principio.</string>
     <string name="video_note_101">Al girar la pantalla en un vídeo a pantalla completa, la imagen ya no aparece cortada ni fuera de lugar.</string>
+    <string name="style_title">Estilo</string>
+    <string name="style_colors">Colores</string>
+    <string name="style_phone_colors">Colores del teléfono</string>
+    <string name="style_logo_color">Color del logotipo</string>
+    <string name="style_default_desc">Los colores propios del icono. En la pantalla de inicio sigue el estilo de iconos del teléfono.</string>
+    <string name="style_minimal_desc">El logotipo en un solo color, siempre.</string>
+    <string name="style_custom_note">Si el estilo de iconos del teléfono es minimalista, la pantalla de inicio muestra los colores del teléfono.</string>
 </resources>

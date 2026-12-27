@@ -50,7 +50,11 @@ object AppFactory {
             // The logo in one color: the user's choice, or for launchers that paint all icons so, when it is clear.
             val shape = runCatching { ThemedIcon.of(i) }.getOrNull()
             if (shape == null || !(record.iconWallpaper || shape.clear)) i
-            else net.wzmn.wrappli.apkengine.LauncherIcon(i.foregroundPng, i.backgroundPng, shape.png, alwaysWallpaper = record.iconWallpaper)
+            else if (record.iconWallpaper && record.iconPlate != null && record.iconInk != null) {
+                // The user's own colors are painted into the icon itself; the wallpaper's are read by Android from the one-color layer.
+                val own = ThemedIcon.shown(context, i, record.minimalLook)
+                net.wzmn.wrappli.apkengine.LauncherIcon(own.foregroundPng, own.backgroundPng, shape.png)
+            } else net.wzmn.wrappli.apkengine.LauncherIcon(i.foregroundPng, i.backgroundPng, shape.png, alwaysWallpaper = record.iconWallpaper)
         }
         val spec = ShellSpec(
             packageName = record.packageName,

@@ -176,7 +176,7 @@ class ShellLinkProvider : ContentProvider() {
 
     private fun preview(png: ByteArray?, maskable: Boolean, bg: Int?, r: AppRecord): ByteArray? = try {
         png?.let { Icons.launcherIcon(it, maskable, bg, r.iconShape, r.iconBackground != null, r.iconScale, r.iconCutout, r.iconTint, r.iconTintMode) }
-            ?.let { l -> context?.let { ThemedIcon.shown(it, l, r.iconWallpaper) } ?: l }
+            ?.let { l -> context?.let { ThemedIcon.shown(it, l, r.minimalLook) } ?: l }
             ?.let { Icons.preview(it, 144) }
             ?.let { b -> java.io.ByteArrayOutputStream().also { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }.toByteArray() }
     } catch (_: Exception) {
