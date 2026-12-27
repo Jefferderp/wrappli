@@ -57,6 +57,7 @@ class AppSettingsActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        LanguageSetting.direct(this)
         enableEdgeToEdge()
         ThemeSetting.load(applicationContext)
         val pkg = intent.getStringExtra(EXTRA_PKG)

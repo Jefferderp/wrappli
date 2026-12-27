@@ -154,6 +154,7 @@ class MainActivity : ComponentActivity() {
         /** The notification about a new Wrappli: open its screen. */
         const val ACTION_UPDATES = "net.wzmn.wrappli.action.UPDATES"
         private const val KEY_SETTINGS = "showSettings"
+        private const val KEY_OPEN = "intentOpen"
     }
 
     private lateinit var controller: ManagerController
@@ -165,6 +166,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        LanguageSetting.direct(this)
         enableEdgeToEdge()
         ThemeSetting.load(applicationContext)
         controller = ManagerController.forMainScreen(applicationContext)
@@ -172,7 +174,8 @@ class MainActivity : ComponentActivity() {
         runCatching { SelfUpdate.schedule(applicationContext); SelfUpdate.load(applicationContext) }
         // Made again (a new language, chosen in these very settings): stay in them.
         controller.showSettings = savedInstanceState?.getBoolean(KEY_SETTINGS) == true
-        handleShare(intent)
+        // Made again: what was shared is taken again only if it was still open, not after it was dealt with.
+        if (savedInstanceState == null || (savedInstanceState.getBoolean(KEY_OPEN) && !intentOpen())) handleShare(intent)
         // Android's opening screen stays until the list of apps is read (a fraction of a second), so the home screen
         // never shows the empty screen first. At most 1.5 s, should reading stall.
         val since = android.os.SystemClock.uptimeMillis()
@@ -303,6 +306,13 @@ class MainActivity : ComponentActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putBoolean(KEY_SETTINGS, controller.showSettings)
+        outState.putBoolean(KEY_OPEN, intentOpen())
+    }
+
+    /** Something that an intent opens ([handleShare]) is on the screen. */
+    private fun intentOpen() = controller.run {
+        draft != null || edit != null || sharedLink != null || showNotifications || showUpdates || showExtensions ||
+            userScripts.offer != null || extensions.offer != null
     }
 
     override fun onNewIntent(intent: Intent) {
