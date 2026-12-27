@@ -9,6 +9,7 @@ import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.webkit.WebChromeClient
+import android.webkit.WebView
 import android.widget.FrameLayout
 
 /**
@@ -25,9 +26,12 @@ class Fullscreen(
     private val keepVisible: () -> Boolean = { false },
     /** [BY_VIDEO]: a wide video in landscape, a tall one upright; [BY_TILT]: with the phone, also while Android's auto-rotate is off; [BY_PHONE]: as everywhere on the phone. */
     private val turn: () -> String = { BY_VIDEO },
+    /** The page the video is in. */
+    private val page: () -> WebView? = { null },
     private val onChange: () -> Unit,
 ) {
     private var view: View? = null
+    private var scroll: KeptScroll? = null
     private var callback: WebChromeClient.CustomViewCallback? = null
     private var orientationBefore = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
 
@@ -48,6 +52,7 @@ class Fullscreen(
 
     fun show(v: View, cb: WebChromeClient.CustomViewCallback) {
         if (view != null) { cb.onCustomViewHidden(); return }
+        scroll = page()?.let { KeptScroll(it) }
         val holder = Holder()
         holder.addView(v, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         view = holder; callback = cb
@@ -111,6 +116,8 @@ class Fullscreen(
         activity.requestedOrientation = orientationBefore
         callback?.onCustomViewHidden()
         callback = null
+        scroll?.restore()
+        scroll = null
         onChange()
     }
 

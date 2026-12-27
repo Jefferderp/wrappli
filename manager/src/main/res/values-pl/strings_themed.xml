@@ -5,4 +5,5 @@
     <string name="themed_unclear">Niewyraźna w jednym kolorze</string>
     <string name="themed_note_98">Ikona aplikacji może mieć kolory tapety: w ustawieniach aplikacji, przy ikonie.</string>
     <string name="away_note_99">Strona, której wczytywanie przerwano, gdy aplikacji nie było na ekranie, wczytuje się ponownie po powrocie, zamiast pokazywać błąd.</string>
+    <string name="video_note_100">Po wyjściu z filmu na pełnym ekranie strona wraca do tego samego miejsca, a nie na początek.</string>
 </resources>

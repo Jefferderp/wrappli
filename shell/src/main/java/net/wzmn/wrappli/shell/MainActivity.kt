@@ -129,7 +129,7 @@ open class MainActivity : Activity(), PageFeatures {
     private val findOpen: Boolean get() = ::find.isInitialized && find.isOpen
     /** The page waiting for files the user is picking (`<input type=file>`). */
     private var fileCallback: android.webkit.ValueCallback<Array<Uri>>? = null
-    private val fullscreen: Fullscreen by lazy { Fullscreen(this, { config.fullScreen }, { config.keepNavigationBar }, { config.backgroundPlay }, { config.videoTurn }) {
+    private val fullscreen: Fullscreen by lazy { Fullscreen(this, { config.fullScreen }, { config.keepNavigationBar }, { config.backgroundPlay }, { config.videoTurn }, { popups.webView ?: web }) {
         updateBackCallback(); updatePip(); updateMenuTab()
         fullscreen.shown?.let { floating?.watch(it) }
         // Full screen began or ended inside the floating window: it shows the other view from now on.

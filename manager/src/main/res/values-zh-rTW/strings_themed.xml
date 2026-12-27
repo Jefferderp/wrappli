@@ -5,4 +5,5 @@
     <string name="themed_unclear">以單色顯示不夠清楚</string>
     <string name="themed_note_98">應用程式圖示可以使用桌布顏色：在應用程式設定的圖示頁面。</string>
     <string name="away_note_99">應用程式不在畫面上時中斷載入的頁面，會在你返回時重新載入，而不再顯示錯誤。</string>
+    <string name="video_note_100">離開全螢幕影片後，會回到頁面中原本的位置，而不是頁面頂端。</string>
 </resources>
