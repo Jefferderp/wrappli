@@ -639,7 +639,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
                     val name = cr.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
                         if (c.moveToFirst()) c.getString(0) else null
                     } ?: uri.lastPathSegment ?: "page.html"
-                    val bytes = cr.openInputStream(uri)!!.use { it.readNBytes(LocalFiles.MAX_BYTES + 1) }
+                    val bytes = cr.openInputStream(uri)!!.use { net.wzmn.wrappli.webmanifest.LinkDomains.readAtMost(it, LocalFiles.MAX_BYTES + 1) }
                     name to bytes
                 }.getOrNull()
             }
@@ -1696,7 +1696,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
                 runCatching {
                     val name = ctx.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
                         ?.use { c -> if (c.moveToFirst()) c.getString(0) else null } ?: r.localFile
-                    name to ctx.contentResolver.openInputStream(uri)!!.use { it.readNBytes(LocalFiles.MAX_BYTES + 1) }
+                    name to ctx.contentResolver.openInputStream(uri)!!.use { net.wzmn.wrappli.webmanifest.LinkDomains.readAtMost(it, LocalFiles.MAX_BYTES + 1) }
                 }.getOrNull()
             }
             val (name, bytes) = read ?: run { message = ctx.getString(R.string.file_unreadable); return@launch }
