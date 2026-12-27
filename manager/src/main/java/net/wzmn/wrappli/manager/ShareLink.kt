@@ -66,7 +66,7 @@ object ShareLink {
 
     /** A record with only the needed fields: every other at its default. */
     private fun record(m: Map<String, Any?>) = AppStore.fromJson(
-        m + mapOf("packageName" to "", "versionCode" to 1.0, "createdAt" to 0.0, "updatedAt" to 0.0, AppStore.SIZING to "rule"),
+        m + mapOf("packageName" to "", "versionCode" to 1.0, "createdAt" to 0.0, "updatedAt" to 0.0, AppStore.SIZING to AppStore.SIZING_ALL),
     )
 
     /**

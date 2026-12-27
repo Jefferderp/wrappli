@@ -70,5 +70,12 @@ class AppRecordJsonTest {
         assertEquals(sized.copy(iconBackground = 0xffffffff.toInt(), iconCutout = IconCutout.NONE), read(sized, old = true))
         val usual = sized.copy(iconScale = 1f)
         assertEquals(usual, read(usual, old = true))
+        // A shape or a color overlay, also in records of the version where only the size kept the background.
+        for (r in listOf(usual.copy(iconShape = IconShape.CIRCLE), usual.copy(iconTint = 0xff112233.toInt()))) {
+            val kept = r.copy(iconBackground = 0xffffffff.toInt(), iconCutout = IconCutout.NONE)
+            assertEquals(r, read(r, old = false))
+            assertEquals(kept, read(r, old = true))
+            assertEquals(kept, AppStore.fromJson(Json.parseObject(Json.write(AppStore.toJson(r) + (AppStore.SIZING to AppStore.SIZING_SIZE)))))
+        }
     }
 }

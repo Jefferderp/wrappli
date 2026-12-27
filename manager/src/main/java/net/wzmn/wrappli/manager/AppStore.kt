@@ -560,21 +560,26 @@ object AppStore {
         )
     }
 
-    /** In records saved since an icon's size keeps the background [IconRules] gives it. */
+    /** Which choices about the icon keep the background [IconRules] gives it: none when missing, [SIZING_SIZE], or [SIZING_ALL]. */
     internal const val SIZING = "iconSizing"
+    /** Only the size. */
+    internal const val SIZING_SIZE = "rule"
+    /** The size, the shape and the color overlay. */
+    internal const val SIZING_ALL = "all"
 
-    /** Before, another size than the usual put the picture on a plain plate, and the size was chosen for that look: such an app keeps it. */
-    private fun keepOldSizing(r: AppRecord): AppRecord =
-        if (r.iconScale == 1f || r.iconMaskable || r.iconBackground != null || r.iconShape != IconShape.FULL || r.iconTint != null ||
-            IconCutout.effective(r.iconCutout, false) != IconCutout.NONE
-        ) r else r.copy(iconBackground = r.effectiveIconBackground ?: 0xffffffff.toInt(), iconCutout = IconCutout.NONE)
+    /** Before, another size, a shape or a color overlay put the picture on a plain plate, and was chosen for that look: such an app keeps it. */
+    private fun keepOldSizing(r: AppRecord, sizing: Any?): AppRecord {
+        val plain = r.iconShape != IconShape.FULL || r.iconTint != null || (r.iconScale != 1f && sizing != SIZING_SIZE)
+        if (sizing == SIZING_ALL || !plain || r.iconMaskable || r.iconBackground != null || IconCutout.effective(r.iconCutout, false) != IconCutout.NONE) return r
+        return r.copy(iconBackground = r.effectiveIconBackground ?: 0xffffffff.toInt(), iconCutout = IconCutout.NONE)
+    }
 
-    internal fun fromJson(m: Map<String, Any?>): AppRecord = parsed(m).let { if (SIZING in m) it else keepOldSizing(it) }
+    internal fun fromJson(m: Map<String, Any?>): AppRecord = keepOldSizing(parsed(m), m[SIZING])
 
     internal fun toJson(r: AppRecord) = mapOf(
         "packageName" to r.packageName, "label" to r.label, "startUrl" to r.startUrl, "scope" to r.scope,
         "display" to r.display, "themeColor" to color(r.themeColor), "backgroundColor" to color(r.backgroundColor),
-        "iconMaskable" to r.iconMaskable, "iconBackground" to color(r.iconBackground), "iconShape" to r.iconShape, "iconScale" to r.iconScale, SIZING to "rule", "iconCutout" to r.iconCutout, "iconFromFile" to r.iconFromFile, "iconTint" to color(r.iconTint), "iconTintMode" to r.iconTintMode, "iconWallpaper" to r.iconWallpaper,
+        "iconMaskable" to r.iconMaskable, "iconBackground" to color(r.iconBackground), "iconShape" to r.iconShape, "iconScale" to r.iconScale, SIZING to SIZING_ALL, "iconCutout" to r.iconCutout, "iconFromFile" to r.iconFromFile, "iconTint" to color(r.iconTint), "iconTintMode" to r.iconTintMode, "iconWallpaper" to r.iconWallpaper,
         "menuStyle" to r.menuStyle, "desktop" to r.desktop, "plainHttp" to r.plainHttp, "userAgentMode" to r.userAgentMode, "userAgentCustom" to r.userAgentCustom, "blockedPermissions" to r.blockedPermissions.sorted(), "theme" to r.theme, "darkenSites" to r.darkenSites, "backgroundPlay" to r.backgroundPlay, "pictureInPicture" to r.pictureInPicture, "videoTurn" to r.videoTurn, "fullScreen" to r.fullScreen, "safeBrowsing" to r.safeBrowsing, "keepNavigationBar" to r.keepNavigationBar, "readerAlways" to r.readerAlways, "readerLinks" to r.readerLinks, "tvLinks" to r.tvLinks, "clearOnOpen" to r.clearOnOpen, "otherSitesBrowser" to r.otherSitesBrowser, "otherSubdomains" to r.otherSubdomains, "linkExceptions" to net.wzmn.wrappli.webmanifest.LinkException.toJson(r.linkExceptions), "siteFiles" to net.wzmn.wrappli.webmanifest.FileHandler.toJson(r.siteFiles), "openFiles" to r.openFiles, "incognito" to r.incognito, "passkeys" to r.passkeys, "passwords" to r.passwords, "passwordsAuto" to r.passwordsAuto, "offlineCopy" to r.offlineCopy, "offlineOnly" to r.offlineOnly, "autoRefresh" to r.autoRefresh, "autoRefreshEvery" to r.autoRefreshEvery, "autoRefreshBackground" to r.autoRefreshBackground, "autoRefreshSaver" to r.autoRefreshSaver, "autoRefreshHidden" to r.autoRefreshHidden, "headerTap" to r.headerTap, "headerPull" to r.headerPull, "menuHidden" to r.menuHidden, "screen2" to true, "localFile" to r.localFile, "cameraSpace" to r.cameraSpace, "cameraSpaceTall" to r.cameraSpaceTall, "appLock" to r.appLock, "appLockAfter" to r.appLockAfter, "language" to r.language, "headerShown" to r.headerShown, "showAddress" to r.showAddress, "pullAction" to r.pullAction, "pullOn" to r.pullOn, "blockAds" to r.blockAds, "linkHandlers" to LinkHandler.toJson(r.linkHandlers), "extraHosts" to r.extraHosts, "userHosts" to r.userHosts, "siteHosts" to r.siteHosts, "builtHosts" to r.builtHosts, "linkPatterns" to net.wzmn.wrappli.webmanifest.LinkPattern.toJson(r.linkPatterns), "versionCode" to r.versionCode, "needsMetadata" to r.needsMetadata,
         "site" to snapshotJson(r.site), "templateVersion" to r.templateVersion, "notesSeen" to r.notesSeen, "declinedIcons" to r.declinedIcons, "overrides" to r.overrides.sorted(), "createdAt" to r.createdAt, "updatedAt" to r.updatedAt,
     )

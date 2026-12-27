@@ -71,13 +71,13 @@ object Icons {
      * small inside a wide margin of their own; a larger scale makes it bigger.
      */
     fun launcherIcon(iconPng: ByteArray, maskable: Boolean, backgroundColor: Int?, shape: String = IconShape.FULL, userBackground: Boolean = true, scale: Float = 1f, cutout: String = IconCutout.UNSET, tint: Int? = null, tintMode: String = IconTintMode.FILL): LauncherIcon? {
-        // Nothing chosen by the user but the size (no background, shape, cutout, color): the picture is laid out by [IconRules].
+        // No background chosen and none cut out: the picture is laid out by [IconRules], on its own background,
+        // whatever its size, shape and color overlay.
         // Not for a picture really made for Android (it fills the icon as it is).
-        if (!userBackground && shape == IconShape.FULL && tint == null &&
-            IconCutout.effective(cutout, false) == IconCutout.NONE && !(maskable && IconRules.reallyMaskable(iconPng))
-        ) {
-            val one = IconRules.layer(iconPng, LAYER, scale.coerceIn(MIN_SCALE, MAX_SCALE)) ?: return null
-            return LauncherIcon(png(Bitmap.createBitmap(LAYER, LAYER, Bitmap.Config.ARGB_8888)), png(one))
+        if (!userBackground && IconCutout.effective(cutout, false) == IconCutout.NONE && !(maskable && IconRules.reallyMaskable(iconPng))) {
+            val picture = if (tint == null) iconPng else png(tinted(BitmapFactory.decodeByteArray(iconPng, 0, iconPng.size) ?: return null, tint or 0xff000000.toInt(), tintMode))
+            val one = IconRules.layer(picture, LAYER, scale.coerceIn(MIN_SCALE, MAX_SCALE)) ?: return null
+            return LauncherIcon(png(Bitmap.createBitmap(LAYER, LAYER, Bitmap.Config.ARGB_8888)), png(shaped(one, shape)))
         }
         val decoded = BitmapFactory.decodeByteArray(iconPng, 0, iconPng.size) ?: return null
         // A background the user chose replaces the one drawn inside the image itself (a solid
@@ -94,18 +94,9 @@ object Icons {
         val k = scale.coerceIn(MIN_SCALE, MAX_SCALE)
         val c = LAYER / 2f
 
-        // The plate: where the icon lives, and its outline.
-        val plateSide = when (shape) { IconShape.ROUNDED -> ROUNDED_SIDE; else -> VISIBLE }.toFloat()
-        val plate = RectF(c - plateSide / 2, c - plateSide / 2, c + plateSide / 2, c + plateSide / 2)
-        val outline = Path().apply {
-            when (shape) {
-                IconShape.CIRCLE -> addCircle(c, c, plateSide / 2, Path.Direction.CW)
-                IconShape.ROUNDED -> addRoundRect(plate, plateSide * ROUNDED_CORNER, plateSide * ROUNDED_CORNER, Path.Direction.CW)
-                else -> addRect(0f, 0f, LAYER.toFloat(), LAYER.toFloat(), Path.Direction.CW)
-            }
-        }
+        val plateSide = plateSide(shape)
         val bgCanvas = Canvas(bg)
-        bgCanvas.clipPath(outline)
+        bgCanvas.clipPath(outline(shape))
         if (!CssColor.isTransparent(color)) bgCanvas.drawColor(color)
         if (maskable) {
             val half = plateSide * k / 2
@@ -118,6 +109,34 @@ object Icons {
             Canvas(fg).drawBitmap(src, null, RectF(c - w / 2, c - h / 2, c + w / 2, c + h / 2), paint)
         }
         return LauncherIcon(png(fg), png(bg))
+    }
+
+    /** The plate's side: where the icon lives. */
+    private fun plateSide(shape: String): Float = (if (shape == IconShape.ROUNDED) ROUNDED_SIDE else VISIBLE).toFloat()
+
+    /** The plate's outline. */
+    private fun outline(shape: String): Path {
+        val c = LAYER / 2f
+        val side = plateSide(shape)
+        return Path().apply {
+            when (shape) {
+                IconShape.CIRCLE -> addCircle(c, c, side / 2, Path.Direction.CW)
+                IconShape.ROUNDED -> addRoundRect(RectF(c - side / 2, c - side / 2, c + side / 2, c + side / 2), side * ROUNDED_CORNER, side * ROUNDED_CORNER, Path.Direction.CW)
+                else -> addRect(0f, 0f, LAYER.toFloat(), LAYER.toFloat(), Path.Direction.CW)
+            }
+        }
+    }
+
+    /** A whole layer cut to [shape], what it shows made to fit the plate. */
+    private fun shaped(layer: Bitmap, shape: String): Bitmap {
+        if (shape != IconShape.CIRCLE && shape != IconShape.ROUNDED) return layer
+        val out = Bitmap.createBitmap(LAYER, LAYER, Bitmap.Config.ARGB_8888)
+        val c = LAYER / 2f
+        val half = c * plateSide(shape) / VISIBLE
+        val canvas = Canvas(out)
+        canvas.clipPath(outline(shape))
+        canvas.drawBitmap(layer, null, RectF(c - half, c - half, c + half, c + half), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
+        return out
     }
 
     /**
