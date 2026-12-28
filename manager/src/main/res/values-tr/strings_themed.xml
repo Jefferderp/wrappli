@@ -15,4 +15,5 @@
     <string name="style_minimal_desc">Logo her zaman tek renkte.</string>
     <string name="style_custom_note">Telefonun simge stili minimalist ise ana ekranda telefonun renkleri görünür.</string>
     <string name="style_shades">Tonlar</string>
+    <string name="download_note_102">Daha fazla indirme çalışıyor: oluşturulan ses gibi sitenin kendi ürettiği dosyalar, katı kuralları olan sitelerden de doğru adlarıyla kaydedilir.</string>
 </resources>
