@@ -19,10 +19,15 @@ status=0
 git merge --no-ff --no-commit "$release" || status=$?
 (( status <= 1 ))
 [[ $(git rev-parse MERGE_HEAD) == "$release" ]]
-# Never adopt upstream workflows or scripts, even for clean merges.
-git add -A -- .github
-git restore --source=HEAD --staged --worktree -- .github
-git diff --cached --exit-code HEAD -- .github
+# Keep our CI and the README's warning, download links and signing identity.
+# Stage even modify/delete conflicts before restoring these fork-owned paths.
+fork_paths=(.github)
+if git cat-file -e HEAD:README.md 2>/dev/null; then
+    fork_paths+=(README.md)
+fi
+git add -A -- "${fork_paths[@]}"
+git restore --source=HEAD --staged --worktree -- "${fork_paths[@]}"
+git diff --cached --exit-code HEAD -- "${fork_paths[@]}"
 if [[ -n $(git ls-files -u) ]]; then
     git status --short
     exit 1
