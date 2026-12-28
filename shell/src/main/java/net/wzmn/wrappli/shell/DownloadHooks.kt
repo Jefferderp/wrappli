@@ -44,6 +44,9 @@ object DownloadHooks {
           }, true);
           var click = HTMLAnchorElement.prototype.click;
           HTMLAnchorElement.prototype.click = function(){ note(this); return click.apply(this, arguments); };
+          // A link that was never put in the page, clicked by an event (FileSaver.js does so): the document hears nothing.
+          var dispatch = EventTarget.prototype.dispatchEvent;
+          HTMLAnchorElement.prototype.dispatchEvent = function(e){ if (e && e.type === 'click') note(this); return dispatch.apply(this, arguments); };
           function record(f, submitter){
             try {
               if ((f.method || '').toLowerCase() !== 'post') return;
