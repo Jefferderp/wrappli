@@ -1,9 +1,13 @@
 name: Merge upstream and release Wrappli
 on:
   schedule:
-    - cron: '27 */6 * * *'
+    - cron: '23 6 * * *'
   workflow_dispatch:
     inputs:
+      maintenance_only:
+        description: Check upstream and record a due audit without merging or releasing
+        type: boolean
+        default: false
       fork_update:
         description: Release new fork commits against the current upstream version
         type: boolean
@@ -21,6 +25,7 @@ jobs:
       beta: ${{ steps.next.outputs.beta }}
       sha: ${{ steps.sync.outputs.sha }}
       tag: ${{ steps.sync.outputs.tag }}
+      report: ${{ steps.audit.outputs.report }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -29,10 +34,17 @@ jobs:
       - id: next
         env:
           GH_TOKEN: ${{ github.token }}
-          FORK_UPDATE: ${{ inputs.fork_update }}
+          FORK_UPDATE: ${{ inputs.fork_update && !inputs.maintenance_only }}
         run: python3 .github/next-release.py
+      - name: Check the published Wrappli APK when due
+        id: audit
+        if: steps.next.outputs.published != '' && steps.next.outputs.upstream == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.next.outputs.published }}
+        run: bash .github/release-audit.sh
       - id: sync
-        if: steps.next.outputs.upstream != ''
+        if: steps.next.outputs.upstream != '' && !inputs.maintenance_only
         env:
           UPSTREAM: ${{ steps.next.outputs.upstream }}
         run: |
@@ -42,9 +54,46 @@ jobs:
           grep -F 'CUSTOM FORK OF WRAPPLI — REDUCED SECURITY' README.md
           printf 'sha=%s\ntag=%s-fork.%s\n' "$(git rev-parse HEAD)" "$UPSTREAM" "$(git rev-list --count HEAD)" >> "$GITHUB_OUTPUT"
 
+  record-audit:
+    needs: prepare
+    if: >-
+      github.repository == 'Jefferderp/wrappli' && github.ref == 'refs/heads/http-mic' &&
+      github.event.repository.default_branch == 'http-mic' && needs.prepare.result == 'success' &&
+      needs.prepare.outputs.report != '' && needs.prepare.outputs.upstream == '' && needs.prepare.outputs.tag == ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Commit only a successful, still-due verification
+        env:
+          REPORT: ${{ needs.prepare.outputs.report }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          remote=$(git ls-remote --exit-code origin refs/heads/http-mic)
+          test "${remote%%[[:space:]]*}" = "$GITHUB_SHA"
+          last=$(git log -1 --format=%ct -- .github/release-audit.md)
+          now=$(date -u +%s)
+          if [[ -n $last ]] && (( now / 86400 - last / 86400 < 30 )); then
+            echo 'Already recorded.'
+            exit 0
+          fi
+          test ! -L .github/release-audit.md
+          printf '%s\n' "$REPORT" > .github/release-audit.md
+          git add -- .github/release-audit.md
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m 'Record published Wrappli APK integrity check' -- .github/release-audit.md
+          git -c credential.helper='!gh auth git-credential' push origin HEAD:refs/heads/http-mic
+
   build:
     needs: prepare
-    if: needs.prepare.outputs.tag != ''
+    if: needs.prepare.outputs.tag != '' && !inputs.maintenance_only
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

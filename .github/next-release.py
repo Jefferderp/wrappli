@@ -37,12 +37,20 @@ def pending(upstream, fork):
         return tag, r['prerelease']
 
 
-def fork_update(upstream, fork, build):
-    # Only rebuild the last published base, never silently merge a newer release.
+def latest_build(fork):
+    # GitHub's /latest ignores prereleases, including this fork's beta builds.
     versions = [(int(n), base) for r in fork
                 for base, sep, n in [r['tag_name'].rpartition('-fork.')]
                 if sep and n.isdecimal()]
     last, base = max(versions)
+    if not re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.]+)?', base):
+        raise ValueError('Unexpected fork base')
+    return last, base
+
+
+def fork_update(upstream, fork, build):
+    # Only rebuild the last published base, never silently merge a newer release.
+    last, base = latest_build(fork)
     if build <= last:
         return None
     rows = [r for r in upstream if r['tag_name'] == base]
@@ -53,8 +61,9 @@ def fork_update(upstream, fork, build):
 
 if __name__ == '__main__':
     upstream = releases('arikw/wrappli')
-    fork = releases('Jefferderp/wrappli')
-    if os.getenv('FORK_UPDATE') == 'true':
+    fork = list(releases('Jefferderp/wrappli'))
+    manual_update = os.getenv('FORK_UPDATE') == 'true'
+    if manual_update:
         build = int(subprocess.check_output(['git', 'rev-list', '--count', 'HEAD']))
         item = fork_update(upstream, fork, build)
     else:
@@ -64,5 +73,10 @@ if __name__ == '__main__':
         print(tag, 'pre-release' if beta else 'stable')
         with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
             print(f'upstream={tag}\nbeta={str(beta).lower()}', file=out)
+    elif not manual_update:
+        last, base = latest_build(fork)
+        print(f'No pending upstream releases. Published build: {base}-fork.{last}')
+        with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
+            print(f'published={base}-fork.{last}', file=out)
     else:
-        print('All upstream releases are already published.')
+        print('No new fork commits to release.')
