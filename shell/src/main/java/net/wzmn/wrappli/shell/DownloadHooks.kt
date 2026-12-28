@@ -11,6 +11,7 @@ import androidx.webkit.WebViewFeature
  *   for a file made in a frame, which only that frame can read. Many pages also revoke the address right after
  *   the click, before the app can read it: revocation waits a minute.
  * - the name a link gives its file (`<a download="report.csv">`) is remembered per address.
+ * - the function of the "save as" window, which never works in a WebView, is taken away: sites then download.
  * - the time and address of the last POST form, only to recognize a download that answers it
  *   (not supported, see [Downloads]); no field values are kept.
  * The page sees `window.__wrappliDl`; nothing in it reaches the app unless the app asks.
@@ -34,6 +35,10 @@ object DownloadHooks {
         (function(){
           if (window.__wrappliDl) return;
           var D = window.__wrappliDl = {names: {}, post: null, blobs: new Map()};
+          // The WebView has the "save as" window's function but answers every call "the user aborted" (seen in 138 and 159),
+          // about which sites say nothing: the button does nothing. Without it they make an ordinary download, as for
+          // browsers that do not have it.
+          try { delete window.showSaveFilePicker; delete Window.prototype.showSaveFilePicker; } catch (e) {}
           function key(u){ return u.length > $LONG ? u.length + ':' + u.slice(0, 200) + u.slice(-200) : u; }
           var create = URL.createObjectURL.bind(URL), revoke = URL.revokeObjectURL.bind(URL);
           URL.createObjectURL = function(o){ var u = create(o); if (o instanceof Blob) D.blobs.set(u, o); return u; };
