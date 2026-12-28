@@ -1051,6 +1051,7 @@ open class MainActivity : Activity(), PageFeatures {
         }
         Appearance.applyTo(w, config)
         TextAndZoom.applyTo(w)
+        DownloadHooks.prepare(w)
         offline.attach(w)
         WorkerMessages.install(w)
         DisplayMode.install(w, config)
