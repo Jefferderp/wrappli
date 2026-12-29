@@ -1,16 +1,20 @@
 package net.wzmn.wrappli.shell
 
 import android.app.Activity
+import android.app.DownloadManager
 import android.content.ContentValues
+import android.content.Intent
 import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.MediaStore
 import android.util.Base64
 import android.webkit.CookieManager
+import android.webkit.MimeTypeMap
 import android.webkit.URLUtil
 import android.webkit.WebMessage
 import android.webkit.WebMessagePort
@@ -39,9 +43,80 @@ import kotlin.concurrent.thread
  * A download that answers a POST form is not supported: the WebView has already sent the form
  * when it hands over the address, and getting the file would mean sending the form a second
  * time (a payment, an order…). Never done; the user is told instead.
+ *
+ * What became of it is told by a bar that stays ([DownloadBar]); on a TV, whose remote may not reach
+ * the bar, and where the screen is gone, by a toast.
  */
 class Downloads(private val activity: Activity) {
     private val main = Handler(Looper.getMainLooper())
+    private val bar by lazy { DownloadBar(activity) }
+
+    /** One download, for its bar. */
+    private inner class Job(@Volatile var name: String) {
+        @Volatile var cancelled = false
+        /** Ends the waiting for the network, on any thread but the main one. */
+        @Volatile var stop: (() -> Unit)? = null
+        private var toldAt = 0L
+
+        fun begin() = main.post {
+            if (TvRemote.isTv(activity) || !bar.running(this, name) { cancelled = true; thread { runCatching { stop?.invoke() } } })
+                say(activity.getString(R.string.download_started, name))
+        }
+
+        /** Tells the bar, a few times a second at most. */
+        fun got(bytes: Long, total: Long) {
+            val now = SystemClock.uptimeMillis()
+            if (now - toldAt < 150) return
+            toldAt = now
+            main.post { bar.progress(this, name, bytes, total) }
+        }
+
+        fun done(f: PendingFile) = main.post {
+            val said = bar.size(f.bytes).let { activity.getString(R.string.download_saved, it) }
+            val open = R.string.download_open to { open(f) }
+            val folder = R.string.download_folder to { openFolder() }
+            // Android opens an app's file only for apps that may install others; from the folder it works.
+            val shown = !TvRemote.isTv(activity) && isMine() &&
+                if (f.isApp || f.uri == null && f.path == null) bar.ended(this, f.name, said, true, folder) else bar.ended(this, f.name, said, true, folder, open)
+            if (!shown) say(activity.getString(R.string.download_done, f.name))
+        }
+
+        fun failed() = main.post {
+            if (cancelled) return@post
+            if (TvRemote.isTv(activity) || !isMine() || !bar.ended(this, name, activity.getString(R.string.download_failed_short), false))
+                say(activity.getString(R.string.download_failed, name))
+        }
+
+        /** The bar is this download's, or free (closed meanwhile). Another one's is left alone. */
+        private fun isMine() = bar.shown == null || bar.shown === this
+    }
+
+    private fun open(f: PendingFile) {
+        val uri = f.uri ?: run {
+            // Android 9: known to other apps once it has been listed.
+            MediaScannerConnection.scanFile(activity.applicationContext, arrayOf(f.path!!), arrayOf(f.type)) { _, u -> main.post { if (u != null) view(u, f) else say(activity.getString(R.string.download_no_app)) } }
+            return
+        }
+        view(uri, f)
+    }
+
+    private fun view(uri: Uri, f: PendingFile) {
+        if (activity.isFinishing || activity.isDestroyed) return
+        val type = f.openType(uri)
+        try {
+            activity.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, type).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (_: Exception) {
+            say(activity.getString(R.string.download_no_app))
+        }
+    }
+
+    private fun openFolder() {
+        try {
+            activity.startActivity(Intent(DownloadManager.ACTION_VIEW_DOWNLOADS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (_: Exception) {
+            say(activity.getString(R.string.download_no_folder))
+        }
+    }
 
     fun start(web: WebView, url: String, userAgent: String?, contentDisposition: String?, mimeType: String?) {
         val guessed = URLUtil.guessFileName(url, contentDisposition, mimeType)
@@ -55,7 +130,8 @@ class Downloads(private val activity: Activity) {
         when {
             url.startsWith("data:", ignoreCase = true) -> web.evaluateJavascript(DownloadHooks.query(url)) { result ->
                 val name = linkName(result)
-                thread(name = "wrappli-download") { saveData(url, name, mimeType) }
+                val job = Job(name ?: nameFor(mimeType))
+                thread(name = "wrappli-download") { saveData(job, url, name, mimeType) }
             }
             url.startsWith("blob:", ignoreCase = true) -> fromBlob(web, url, mimeType)
             url.startsWith("https://", ignoreCase = true) || url.startsWith("http://", ignoreCase = true) -> {
@@ -68,8 +144,9 @@ class Downloads(private val activity: Activity) {
                         return@evaluateJavascript
                     }
                     val referer = web.url
-                    toast(activity.getString(R.string.download_started, name))
-                    thread(name = "wrappli-download") { fetch(url, userAgent, name, mimeType, referer) }
+                    val job = Job(name)
+                    job.begin()
+                    thread(name = "wrappli-download") { fetch(job, url, userAgent, name, mimeType, referer) }
                 }
             }
             else -> toast(activity.getString(R.string.download_unsupported))
@@ -92,37 +169,42 @@ class Downloads(private val activity: Activity) {
         val channel = web.createWebMessageChannel()
         val writer = java.util.concurrent.Executors.newSingleThreadExecutor()
         var sink: PendingFile? = null
-        var name = nameFor(mimeType)
+        val job = Job(nameFor(mimeType))
+        var size = -1L
         channel[0].setWebMessageCallback(object : WebMessagePort.WebMessageCallback() {
             override fun onMessage(port: WebMessagePort, message: WebMessage) {
                 val data = message.data ?: return
+                if (job.cancelled) {
+                    if (!writer.isShutdown) { writer.execute { sink?.abandon() }; writer.shutdown(); port.close() }
+                    return
+                }
                 when {
                     sink == null && data.startsWith("{") -> {
                         val h = runCatching { Json.parseObject(data) }.getOrNull() ?: return
                         val type = (h["type"] as? String)?.ifEmpty { null } ?: mimeType
-                        name = (h["name"] as? String)?.takeIf { it.isNotBlank() }?.let(::safeName)
+                        job.name = (h["name"] as? String)?.takeIf { it.isNotBlank() }?.let(::safeName)
                             ?: nameFor(type)
-                        toast(activity.getString(R.string.download_started, name))
-                        val n = name
-                        sink = PendingFile(n, type)
-                        writer.execute { runCatching { sink!!.open() }.onFailure { sink!!.failed = true } }
+                        size = (h["size"] as? Number)?.toLong() ?: -1
+                        job.begin()
+                        sink = PendingFile(job.name, type)
+                        writer.execute { runCatching { sink?.open() }.onFailure { sink?.failed = true } }
                     }
                     data.startsWith("D") -> {
                         val f = sink ?: return
-                        writer.execute { if (!f.failed) runCatching { f.write(Base64.decode(data.substring(1), Base64.DEFAULT)) }.onFailure { f.failed = true } }
+                        writer.execute { if (!f.failed) runCatching { f.write(Base64.decode(data.substring(1), Base64.DEFAULT)); job.got(f.bytes, size) }.onFailure { f.failed = true } }
                     }
                     data == "END" -> {
                         val f = sink
                         writer.execute {
-                            if (f != null && !f.failed && runCatching { f.finish() }.isSuccess) toast(activity.getString(R.string.download_done, f.name))
-                            else { f?.abandon(); toast(activity.getString(R.string.download_failed, name)) }
+                            if (f != null && !f.failed && !job.cancelled && runCatching { f.finish() }.isSuccess) job.done(f)
+                            else { f?.abandon(); job.failed() }
                         }
                         writer.shutdown(); port.close()
                     }
                     data == "ERR" -> {
                         writer.execute { sink?.abandon() }
                         writer.shutdown(); port.close()
-                        toast(activity.getString(R.string.download_failed, name))
+                        job.failed()
                     }
                 }
             }
@@ -132,7 +214,7 @@ class Downloads(private val activity: Activity) {
         }
     }
 
-    private fun fetch(url: String, userAgent: String?, guessed: String, mimeType: String?, referer: String?) {
+    private fun fetch(job: Job, url: String, userAgent: String?, guessed: String, mimeType: String?, referer: String?) {
         try {
             val conn = URL(url).openConnection() as HttpURLConnection
             conn.connectTimeout = 20_000
@@ -140,6 +222,7 @@ class Downloads(private val activity: Activity) {
             userAgent?.let { conn.setRequestProperty("User-Agent", it) }
             CookieManager.getInstance().getCookie(url)?.let { conn.setRequestProperty("Cookie", it) }
             referer?.let { conn.setRequestProperty("Referer", it) }
+            job.stop = conn::disconnect
             try {
                 if (conn.responseCode !in 200..299) throw Exception("HTTP ${conn.responseCode}")
                 // The server's own name and type, when it gives them after redirects.
@@ -148,12 +231,13 @@ class Downloads(private val activity: Activity) {
                     // An address without a file name in it (most pictures): named after what the server sent.
                     ?: if (guessed.endsWith(".bin")) URLUtil.guessFileName(conn.url.toString(), null, conn.contentType?.substringBefore(';')?.trim()) else guessed
                 val type = conn.contentType?.substringBefore(';')?.trim()?.takeIf { it.isNotEmpty() } ?: mimeType
-                conn.inputStream.use { save(it, name, type) }
+                job.name = name
+                conn.inputStream.use { save(job, it, name, type, conn.contentLengthLong) }
             } finally {
                 conn.disconnect()
             }
         } catch (e: Exception) {
-            toast(activity.getString(R.string.download_failed, guessed))
+            job.failed()
         }
     }
 
@@ -190,13 +274,14 @@ class Downloads(private val activity: Activity) {
         return bytes to header.substringBefore(';').ifEmpty { null }
     }
 
-    private fun saveData(url: String, linkName: String?, mimeType: String?) {
+    private fun saveData(job: Job, url: String, linkName: String?, mimeType: String?) {
         try {
             val (bytes, own) = dataOf(url)
             val type = own ?: mimeType
-            save(bytes.inputStream(), linkName ?: nameFor(type), type)
+            job.name = linkName ?: nameFor(type)
+            save(job, bytes.inputStream(), job.name, type, bytes.size.toLong())
         } catch (_: Exception) {
-            toast(activity.getString(R.string.download_failed, linkName ?: nameFor(mimeType)))
+            job.failed()
         }
     }
 
@@ -204,14 +289,24 @@ class Downloads(private val activity: Activity) {
     private fun safeName(n: String) = n.substringAfterLast('/').substringAfterLast('\\').trim().trimStart('.').take(200).ifEmpty { "download" }
 
     /** A file in Downloads written in parts, visible only once complete. */
-    private inner class PendingFile(val name: String, private val type: String?) {
+    private inner class PendingFile(asked: String, val type: String?) {
+        /** Once saved, the name it really got ("name (1).pdf"). */
+        @Volatile var name = asked
+            private set
+        @Volatile var bytes = 0L
+            private set
+        /** Once saved: what another app is given; Android 9 has only the [path]. */
+        val uri get() = item
+        @Volatile var path: String? = null
+            private set
+        val isApp get() = name.endsWith(".apk", ignoreCase = true) || type == "application/vnd.android.package-archive"
         @Volatile var failed = false
         private var item: Uri? = null
         /** Android 9: the file itself, under a passing name. */
         private var part: File? = null
         private var out: OutputStream? = null
 
-        fun open(): OutputStream {
+        fun open() {
             val to = if (Build.VERSION.SDK_INT >= 29) {
                 val values = ContentValues().apply {
                     put(MediaStore.Downloads.DISPLAY_NAME, name)
@@ -228,17 +323,29 @@ class Downloads(private val activity: Activity) {
                 f.outputStream()
             }
             out = to
-            return to
         }
-        fun write(b: ByteArray) { out!!.write(b) }
+        fun write(b: ByteArray, count: Int = b.size) { out!!.write(b, 0, count); bytes += count }
+
+        /** Its kind for the app that opens it: the ending of the name knows better than a site that says "just bytes". */
+        fun openType(u: Uri): String {
+            val vague = setOf(null, "", "application/octet-stream", "binary/octet-stream", "application/force-download", "application/download", "application/x-download")
+            val said = runCatching { activity.contentResolver.getType(u) }.getOrNull()?.takeIf { it !in vague } ?: type?.lowercase()?.takeIf { it !in vague }
+            return said ?: MimeTypeMap.getSingleton().getMimeTypeFromExtension(name.substringAfterLast('.', "").lowercase()) ?: "*/*"
+        }
+
         fun finish() {
             out!!.close()
             item?.let { i -> activity.contentResolver.update(i, ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }, null, null) }
+            item?.let { i ->
+                runCatching { activity.contentResolver.query(i, arrayOf(MediaStore.MediaColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0)?.let { name = it } } }
+            }
             part?.let { p ->
                 // "name (1).pdf" next to one of the same name, as Android 10 does by itself.
                 val dot = name.lastIndexOf('.').takeIf { it > 0 } ?: name.length
                 val to = generateSequence(0) { it + 1 }.map { File(folder(), if (it == 0) name else name.take(dot) + " ($it)" + name.drop(dot)) }.first { !it.exists() }
                 if (!p.renameTo(to)) throw Exception("not renamed")
+                name = to.name
+                path = to.path
                 MediaScannerConnection.scanFile(activity.applicationContext, arrayOf(to.path), arrayOf(type), null)
             }
         }
@@ -252,17 +359,27 @@ class Downloads(private val activity: Activity) {
         private fun folder() = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
     }
 
-    private fun save(input: InputStream, name: String, mimeType: String?) {
+    private fun save(job: Job, input: InputStream, name: String, mimeType: String?, total: Long) {
         val f = PendingFile(name, mimeType)
         try {
-            input.copyTo(f.open())
+            f.open()
+            val buffer = ByteArray(64 * 1024)
+            while (true) {
+                val n = input.read(buffer)
+                if (n < 0) break
+                if (job.cancelled) throw Exception("cancelled")
+                f.write(buffer, n)
+                job.got(f.bytes, total)
+            }
+            if (job.cancelled) throw Exception("cancelled")
             f.finish()
         } catch (e: Exception) {
             f.abandon()
             throw e
         }
-        toast(activity.getString(R.string.download_done, name))
+        job.done(f)
     }
 
-    private fun toast(text: String) = main.post { Toast.makeText(activity, text, Toast.LENGTH_LONG).show() }
+    private fun toast(text: String) = main.post { say(text) }
+    private fun say(text: String) = Toast.makeText(activity, text, Toast.LENGTH_LONG).show()
 }

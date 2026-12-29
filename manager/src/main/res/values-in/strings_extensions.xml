@@ -6,7 +6,7 @@
     <string name="ext_none">Belum ada ekstensi.</string>
     <string name="ext_link_title">Alamat halaman ekstensi</string>
     <string name="ext_offer_title">Tambah ekstensi</string>
-    <string name="ext_loading">Mendownload…</string>
+    <string name="ext_loading">Mengunduh…</string>
     <string name="ext_warning">Ekstensi dapat membaca dan mengubah semua yang ada di halaman aplikasi tempat Anda menyalakannya, termasuk yang Anda ketik dan info login Anda. Tambahkan hanya ekstensi yang Anda percayai.</string>
     <string name="ext_will_be_on">Ekstensi akan dinyalakan di %1$s.</string>
     <string name="ext_choose_next">Setelah menambahkannya, pilih aplikasi tempat menyalakannya.</string>
