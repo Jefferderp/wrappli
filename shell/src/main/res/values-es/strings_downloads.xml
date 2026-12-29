@@ -8,4 +8,6 @@
     <string name="download_folder">Carpeta de descargas</string>
     <string name="download_no_app">Ninguna app de este dispositivo abre este tipo de archivo</string>
     <string name="download_no_folder">No se pudo abrir la carpeta de descargas</string>
+    <string name="download_ask">¿Descargar el archivo?</string>
+    <string name="download_ask_many">¿Descargar estos archivos?</string>
 </resources>

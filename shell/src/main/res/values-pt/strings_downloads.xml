@@ -8,4 +8,6 @@
     <string name="download_folder">Pasta Downloads</string>
     <string name="download_no_app">Nenhum app neste dispositivo abre este tipo de arquivo</string>
     <string name="download_no_folder">Não foi possível abrir a pasta Downloads</string>
+    <string name="download_ask">Baixar o arquivo?</string>
+    <string name="download_ask_many">Baixar estes arquivos?</string>
 </resources>

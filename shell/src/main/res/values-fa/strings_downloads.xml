@@ -8,4 +8,6 @@
     <string name="download_folder">پوشهٔ بارگیری‌ها</string>
     <string name="download_no_app">هیچ برنامه‌ای در این دستگاه این نوع فایل را باز نمی‌کند</string>
     <string name="download_no_folder">پوشهٔ بارگیری‌ها باز نشد</string>
+    <string name="download_ask">فایل بارگیری شود؟</string>
+    <string name="download_ask_many">این فایل‌ها بارگیری شوند؟</string>
 </resources>

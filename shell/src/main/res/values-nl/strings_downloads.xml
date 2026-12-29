@@ -8,4 +8,6 @@
     <string name="download_folder">Map Downloads</string>
     <string name="download_no_app">Geen app op dit apparaat opent dit soort bestand</string>
     <string name="download_no_folder">Kan de map Downloads niet openen</string>
+    <string name="download_ask">Bestand downloaden?</string>
+    <string name="download_ask_many">Deze bestanden downloaden?</string>
 </resources>

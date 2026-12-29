@@ -8,4 +8,6 @@
     <string name="download_folder">תיקיית ההורדות</string>
     <string name="download_no_app">אין במכשיר אפליקציה שפותחת קבצים מהסוג הזה</string>
     <string name="download_no_folder">לא ניתן לפתוח את תיקיית ההורדות</string>
+    <string name="download_ask">להוריד את הקובץ?</string>
+    <string name="download_ask_many">להוריד את הקבצים האלה?</string>
 </resources>

@@ -1,6 +1,7 @@
 package net.wzmn.wrappli.shell
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.app.DownloadManager
 import android.content.ContentValues
 import android.content.Intent
@@ -12,6 +13,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.provider.MediaStore
+import android.text.BidiFormatter
 import android.util.Base64
 import android.webkit.CookieManager
 import android.webkit.MimeTypeMap
@@ -44,10 +46,13 @@ import kotlin.concurrent.thread
  * when it hands over the address, and getting the file would mean sending the form a second
  * time (a payment, an order…). Never done; the user is told instead.
  *
+ * A file the site offers is asked about first ([askFirst]), with its name and size; one the user chose
+ * from the app's own menus is not. Several at once are one question.
+ *
  * What became of it is told by a bar that stays ([DownloadBar]); on a TV, whose remote may not reach
  * the bar, and where the screen is gone, by a toast.
  */
-class Downloads(private val activity: Activity) {
+class Downloads(private val activity: Activity, private val askFirst: () -> Boolean) {
     private val main = Handler(Looper.getMainLooper())
     private val bar by lazy { DownloadBar(activity) }
 
@@ -59,7 +64,8 @@ class Downloads(private val activity: Activity) {
         private var toldAt = 0L
 
         fun begin() = main.post {
-            if (TvRemote.isTv(activity) || !bar.running(this, name) { cancelled = true; thread { runCatching { stop?.invoke() } } })
+            // A question about another file stays; this one's end is told by a toast.
+            if (TvRemote.isTv(activity) || bar.shown === waiting || !bar.running(this, name) { cancelled = true; thread { runCatching { stop?.invoke() } } })
                 say(activity.getString(R.string.download_started, name))
         }
 
@@ -91,6 +97,43 @@ class Downloads(private val activity: Activity) {
         private fun isMine() = bar.shown == null || bar.shown === this
     }
 
+    /** A download that waits for the user's answer. [size] under 1: not known. */
+    private class Question(val name: String, val size: Long, val site: String?, val yes: () -> Unit, val no: () -> Unit)
+
+    private val waiting = ArrayList<Question>()
+    private var dialog: AlertDialog? = null
+
+    /** Runs [yes] once the user agrees, or right away when there is nothing to ask. Main thread. */
+    private fun ask(chosen: Boolean, name: String, size: Long, site: String?, no: () -> Unit = {}, yes: () -> Unit) {
+        if (chosen || !askFirst()) { yes(); return }
+        waiting += Question(name, size, site, yes, no)
+        val title = activity.getString(if (waiting.size > 1) R.string.download_ask_many else R.string.download_ask)
+        val names = BidiFormatter.getInstance().unicodeWrap(waiting[0].name) + if (waiting.size > 1) "  +${waiting.size - 1}" else ""
+        val about = listOfNotNull(
+            waiting.sumOf { it.size }.takeIf { waiting.all { q -> q.size > 0 } }?.let(bar::size),
+            waiting.mapNotNull { it.site }.distinct().take(3).joinToString(", ").ifEmpty { null },
+        ).joinToString(" · ")
+        val text = if (about.isEmpty()) names else names + "\n" + about
+        if (!TvRemote.isTv(activity) && bar.ask(waiting, title, text, { answer(true) }, { answer(false) })) return
+        if (activity.isFinishing || activity.isDestroyed) { answer(false); return }
+        dialog?.let { it.setTitle(title); it.setMessage(text); return }
+        dialog = AlertDialog.Builder(activity).setTitle(title).setMessage(text)
+            .setPositiveButton(R.string.download) { _, _ -> answer(true) }
+            .setNegativeButton(R.string.cancel) { _, _ -> answer(false) }
+            .setOnCancelListener { answer(false) }
+            .setOnDismissListener { dialog = null }
+            .show()
+    }
+
+    private fun answer(yes: Boolean) {
+        val all = waiting.toList()
+        waiting.clear()
+        for (q in all) if (yes) q.yes() else q.no()
+    }
+
+    /** The site a file comes from, for the question; null for a page that is a file of the app itself. */
+    private fun siteOf(url: String?) = url?.let { Uri.parse(it).host }?.takeIf { it.isNotEmpty() && !it.endsWith(".invalid") }
+
     private fun open(f: PendingFile) {
         val uri = f.uri ?: run {
             // Android 9: known to other apps once it has been listed.
@@ -112,18 +155,19 @@ class Downloads(private val activity: Activity) {
 
     /**
      * Shows the Downloads folder. Android's own "view downloads" screen is turned off on some phones (seen on a
-     * Pixel with Android 17), so the folder itself is asked for next, and then the list of downloads.
+     * Pixel with Android 17), so the same list is asked for
+     * by its address next: the newest file is first in it. The folder itself, by name in the file browser, is last.
      */
     private fun openFolder() {
         val ways = listOf(
             Intent(DownloadManager.ACTION_VIEW_DOWNLOADS),
             Intent(Intent.ACTION_VIEW).setDataAndType(
-                Uri.parse("content://com.android.externalstorage.documents/document/primary%3ADownload"),
-                "vnd.android.document/directory",
-            ),
-            Intent(Intent.ACTION_VIEW).setDataAndType(
                 Uri.parse("content://com.android.providers.downloads.documents/root/downloads"),
                 "vnd.android.document/root",
+            ),
+            Intent(Intent.ACTION_VIEW).setDataAndType(
+                Uri.parse("content://com.android.externalstorage.documents/document/primary%3ADownload"),
+                "vnd.android.document/directory",
             ),
         )
         for (way in ways) {
@@ -137,11 +181,12 @@ class Downloads(private val activity: Activity) {
         say(activity.getString(R.string.download_no_folder))
     }
 
-    fun start(web: WebView, url: String, userAgent: String?, contentDisposition: String?, mimeType: String?) {
+    /** [size]: as the server said, under 1 when it did not. [chosen]: from the app's own menus, nothing to ask. */
+    fun start(web: WebView, url: String, userAgent: String?, contentDisposition: String?, mimeType: String?, size: Long = -1, chosen: Boolean = false) {
         val guessed = URLUtil.guessFileName(url, contentDisposition, mimeType)
         if (!Android9.mayStore(activity)) {
             Android9.askToStore(activity) { yes ->
-                if (yes == true) start(web, url, userAgent, contentDisposition, mimeType)
+                if (yes == true) start(web, url, userAgent, contentDisposition, mimeType, size, chosen)
                 else if (yes == false) toast(activity.getString(R.string.download_failed, guessed))
             }
             return
@@ -149,10 +194,11 @@ class Downloads(private val activity: Activity) {
         when {
             url.startsWith("data:", ignoreCase = true) -> web.evaluateJavascript(DownloadHooks.query(url)) { result ->
                 val name = linkName(result)
-                val job = Job(name ?: nameFor(mimeType))
-                thread(name = "wrappli-download") { saveData(job, url, name, mimeType) }
+                val job = Job(name ?: nameFor(url.substring(5).substringBefore(',').substringBefore(';').ifEmpty { mimeType }))
+                val bytes = (url.length - url.indexOf(',') - 1L).let { if (url.substringBefore(',').endsWith(";base64")) it * 3 / 4 else it }
+                ask(chosen, job.name, bytes, siteOf(web.url)) { thread(name = "wrappli-download") { saveData(job, url, name, mimeType) } }
             }
-            url.startsWith("blob:", ignoreCase = true) -> fromBlob(web, url, mimeType)
+            url.startsWith("blob:", ignoreCase = true) -> fromBlob(web, url, mimeType, chosen)
             url.startsWith("https://", ignoreCase = true) || url.startsWith("http://", ignoreCase = true) -> {
                 // The link's own file name, and the form behind the download if there was one.
                 web.evaluateJavascript(DownloadHooks.query(url)) { result ->
@@ -164,8 +210,10 @@ class Downloads(private val activity: Activity) {
                     }
                     val referer = web.url
                     val job = Job(name)
-                    job.begin()
-                    thread(name = "wrappli-download") { fetch(job, url, userAgent, name, mimeType, referer) }
+                    ask(chosen, name, size, siteOf(url)) {
+                        job.begin()
+                        thread(name = "wrappli-download") { fetch(job, url, userAgent, name, mimeType, referer) }
+                    }
                 }
             }
             else -> toast(activity.getString(R.string.download_unsupported))
@@ -183,30 +231,42 @@ class Downloads(private val activity: Activity) {
     }
 
     /** A `blob:` file, read by the page itself (or the frame that made it) and sent over a message port in chunks. */
-    private fun fromBlob(web: WebView, url: String, mimeType: String?) {
+    private fun fromBlob(web: WebView, url: String, mimeType: String?, chosen: Boolean) {
         val token = "wrappli-blob-" + java.util.UUID.randomUUID()
         val channel = web.createWebMessageChannel()
         val writer = java.util.concurrent.Executors.newSingleThreadExecutor()
         var sink: PendingFile? = null
         val job = Job(nameFor(mimeType))
         var size = -1L
+        var asked = false
+        var heard = false
+        val site = siteOf(web.url)
         channel[0].setWebMessageCallback(object : WebMessagePort.WebMessageCallback() {
             override fun onMessage(port: WebMessagePort, message: WebMessage) {
                 val data = message.data ?: return
+                if (asked) heard = true
                 if (job.cancelled) {
                     if (!writer.isShutdown) { writer.execute { sink?.abandon() }; writer.shutdown(); port.close() }
                     return
                 }
                 when {
-                    sink == null && data.startsWith("{") -> {
+                    !asked && data.startsWith("{") -> {
+                        asked = true
                         val h = runCatching { Json.parseObject(data) }.getOrNull() ?: return
                         val type = (h["type"] as? String)?.ifEmpty { null } ?: mimeType
                         job.name = (h["name"] as? String)?.takeIf { it.isNotBlank() }?.let(::safeName)
                             ?: nameFor(type)
                         size = (h["size"] as? Number)?.toLong() ?: -1
-                        job.begin()
-                        sink = PendingFile(job.name, type)
-                        writer.execute { runCatching { sink?.open() }.onFailure { sink?.failed = true } }
+                        ask(chosen, job.name, size, site, no = { writer.shutdown(); port.close() }) {
+                            job.begin()
+                            sink = PendingFile(job.name, type)
+                            writer.execute { runCatching { sink?.open() }.onFailure { sink?.failed = true } }
+                            port.postMessage(WebMessage("GO"))
+                            // The page that made the file may be gone by now: nobody answers then.
+                            main.postDelayed({
+                                if (!heard && !job.cancelled) { writer.execute { sink?.abandon() }; writer.shutdown(); port.close(); job.failed() }
+                            }, 15_000)
+                        }
                     }
                     data.startsWith("D") -> {
                         val f = sink ?: return

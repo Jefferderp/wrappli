@@ -8,4 +8,6 @@
     <string name="download_folder">Downloads folder</string>
     <string name="download_no_app">No app on this device opens this kind of file</string>
     <string name="download_no_folder">Could not open the Downloads folder</string>
+    <string name="download_ask">Download file?</string>
+    <string name="download_ask_many">Download these files?</string>
 </resources>

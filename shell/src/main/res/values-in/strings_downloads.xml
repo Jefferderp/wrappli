@@ -8,4 +8,6 @@
     <string name="download_folder">Folder Download</string>
     <string name="download_no_app">Tidak ada aplikasi di perangkat ini yang membuka jenis file ini</string>
     <string name="download_no_folder">Tidak dapat membuka folder Download</string>
+    <string name="download_ask">Unduh file?</string>
+    <string name="download_ask_many">Unduh file-file ini?</string>
 </resources>

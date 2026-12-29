@@ -8,4 +8,6 @@
     <string name="download_folder">مجلد التنزيلات</string>
     <string name="download_no_app">لا يوجد على هذا الجهاز تطبيق يفتح هذا النوع من الملفات</string>
     <string name="download_no_folder">تعذّر فتح مجلد التنزيلات</string>
+    <string name="download_ask">هل تريد تنزيل الملف؟</string>
+    <string name="download_ask_many">هل تريد تنزيل هذه الملفات؟</string>
 </resources>

@@ -8,4 +8,6 @@
     <string name="download_folder">Папка «Завантаження»</string>
     <string name="download_no_app">На цьому пристрої немає застосунку, який відкриває такі файли</string>
     <string name="download_no_folder">Не вдалося відкрити папку «Завантаження»</string>
+    <string name="download_ask">Завантажити файл?</string>
+    <string name="download_ask_many">Завантажити ці файли?</string>
 </resources>

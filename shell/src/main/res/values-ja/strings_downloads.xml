@@ -8,4 +8,6 @@
     <string name="download_folder">ダウンロード フォルダ</string>
     <string name="download_no_app">この種類のファイルを開けるアプリがこのデバイスにありません</string>
     <string name="download_no_folder">ダウンロード フォルダを開けませんでした</string>
+    <string name="download_ask">ファイルをダウンロードしますか？</string>
+    <string name="download_ask_many">これらのファイルをダウンロードしますか？</string>
 </resources>

@@ -8,4 +8,6 @@
     <string name="download_folder">“下载”文件夹</string>
     <string name="download_no_app">此设备上没有可打开这类文件的应用</string>
     <string name="download_no_folder">无法打开“下载”文件夹</string>
+    <string name="download_ask">要下载文件吗？</string>
+    <string name="download_ask_many">要下载这些文件吗？</string>
 </resources>

@@ -38,6 +38,9 @@ class DownloadBar(private val activity: Activity) {
     private var dim = 0
     private var accent = 0
 
+    /** Closing the bar by its ✕ is also an answer. */
+    private var closed: (() -> Unit)? = null
+
     /** The download shown now. */
     var shown: Any? = null
         private set
@@ -78,10 +81,25 @@ class DownloadBar(private val activity: Activity) {
 
     fun size(bytes: Long): String = BidiFormatter.getInstance().unicodeWrap(Formatter.formatShortFileSize(activity, bytes))
 
+    /** Before the download: [accept] or, by the button or the ✕, [refuse]. Asked again with other words, the same bar changes. */
+    fun ask(what: Any, title: String, text: String, accept: () -> Unit, refuse: () -> Unit): Boolean {
+        if (!make(what, title)) return false
+        name!!.text = title
+        detail!!.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        detail!!.text = text
+        line!!.visibility = View.GONE
+        icon!!.setImageResource(R.drawable.ic_download)
+        icon!!.imageTintList = ColorStateList.valueOf(dim)
+        closed = refuse
+        actions(R.string.cancel to refuse, R.string.download to accept)
+        return true
+    }
+
     fun hide() {
         (view?.parent as? ViewGroup)?.removeView(view)
         view = null
         shown = null
+        closed = null
     }
 
     private fun actions(vararg list: Pair<Int, () -> Unit>) {
@@ -162,7 +180,7 @@ class DownloadBar(private val activity: Activity) {
                     scaleType = ImageView.ScaleType.CENTER
                     contentDescription = activity.getString(R.string.close)
                     background = ripple()
-                    setOnClickListener { hide() }
+                    setOnClickListener { val then = closed; hide(); then?.invoke() }
                 }, LinearLayout.LayoutParams(dp(48), dp(48)))
             })
             line = ProgressBar(activity, null, android.R.attr.progressBarStyleHorizontal).apply {
