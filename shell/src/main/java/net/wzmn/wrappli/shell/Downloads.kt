@@ -110,12 +110,31 @@ class Downloads(private val activity: Activity) {
         }
     }
 
+    /**
+     * Shows the Downloads folder. Android's own "view downloads" screen is turned off on some phones (seen on a
+     * Pixel with Android 17), so the folder itself is asked for next, and then the list of downloads.
+     */
     private fun openFolder() {
-        try {
-            activity.startActivity(Intent(DownloadManager.ACTION_VIEW_DOWNLOADS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        } catch (_: Exception) {
-            say(activity.getString(R.string.download_no_folder))
+        val ways = listOf(
+            Intent(DownloadManager.ACTION_VIEW_DOWNLOADS),
+            Intent(Intent.ACTION_VIEW).setDataAndType(
+                Uri.parse("content://com.android.externalstorage.documents/document/primary%3ADownload"),
+                "vnd.android.document/directory",
+            ),
+            Intent(Intent.ACTION_VIEW).setDataAndType(
+                Uri.parse("content://com.android.providers.downloads.documents/root/downloads"),
+                "vnd.android.document/root",
+            ),
+        )
+        for (way in ways) {
+            try {
+                activity.startActivity(way.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                return
+            } catch (_: Exception) {
+                // No such screen here: the next one.
+            }
         }
+        say(activity.getString(R.string.download_no_folder))
     }
 
     fun start(web: WebView, url: String, userAgent: String?, contentDisposition: String?, mimeType: String?) {
