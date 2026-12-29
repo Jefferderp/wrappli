@@ -2,7 +2,7 @@
 # Run from the original fork SHA on both the test and publish runners.
 set -euo pipefail
 tag=$1
-[[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$ ]] || exit 1
+[[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
 git fetch --no-tags https://github.com/arikw/wrappli.git "refs/tags/$tag"
 release=$(git rev-parse 'FETCH_HEAD^{commit}')
 if git merge-base --is-ancestor "$release" HEAD; then

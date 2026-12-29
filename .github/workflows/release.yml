@@ -9,7 +9,7 @@ on:
         type: boolean
         default: false
       fork_update:
-        description: Release new fork commits against the current upstream version
+        description: Release new fork commits only if the current upstream base is stable
         type: boolean
         default: false
 permissions:
@@ -22,7 +22,6 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       upstream: ${{ steps.next.outputs.upstream }}
-      beta: ${{ steps.next.outputs.beta }}
       sha: ${{ steps.sync.outputs.sha }}
       tag: ${{ steps.sync.outputs.tag }}
       report: ${{ steps.audit.outputs.report }}
@@ -31,6 +30,8 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Test stable release selection
+        run: python3 .github/test_next_release.py
       - id: next
         env:
           GH_TOKEN: ${{ github.token }}
@@ -193,7 +194,6 @@ jobs:
           UPSTREAM: ${{ needs.prepare.outputs.upstream }}
           SHA: ${{ needs.prepare.outputs.sha }}
           TAG: ${{ needs.prepare.outputs.tag }}
-          BETA: ${{ needs.prepare.outputs.beta }}
         run: |
           set -euo pipefail
           (cd "$RUNNER_TEMP/release" && sha256sum -c SHA256SUMS)
@@ -201,8 +201,6 @@ jobs:
           test "$(git rev-parse HEAD)" = "$SHA"
           test "$(gh api "repos/$GITHUB_REPOSITORY/branches/http-mic" --jq .commit.sha)" = "$GITHUB_SHA"
           git -c credential.helper='!gh auth git-credential' push origin HEAD:refs/heads/http-mic
-          flag=--latest
-          if [[ "$BETA" == true ]]; then flag=--prerelease; fi
           gh release create "$TAG" "$RUNNER_TEMP/release/wrappli.apk" "$RUNNER_TEMP/release/SHA256SUMS" \
-            --repo "$GITHUB_REPOSITORY" --target "$SHA" "$flag" --title "Wrappli $TAG — unofficial fork, reduced security" \
+            --repo "$GITHUB_REPOSITORY" --target "$SHA" --latest --title "Wrappli $TAG — unofficial fork, reduced security" \
             --notes "**CUSTOM FORK — REDUCED SECURITY.** Rebuild existing web apps. Choose **Allow on every visit** to let an HTTP site use the microphone without repeated confirmation. Revoke under Site permissions. Network attackers can alter the page or intercept audio sent over HTTP. Prefer HTTPS. Same package (net.wzmn.wrappli), different signing key. Back up your manager and signing key before uninstalling official Wrappli. Based on https://github.com/arikw/wrappli/releases/tag/$UPSTREAM."

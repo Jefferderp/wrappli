@@ -120,7 +120,7 @@ extensions.
 
 ## Install this fork
 
-Download **wrappli.apk** from [this fork’s releases](https://github.com/Jefferderp/wrappli/releases) on Android 10 or later (Android 9 support is experimental starting with `0.1.14-beta.2`). If you used the earlier separate “Wrappli Mic” build, back up there and restore here. Do not uninstall the web apps themselves. Enable pre-releases in **Check for updates** if you want beta builds.
+Download **wrappli.apk** from [this fork’s releases](https://github.com/Jefferderp/wrappli/releases) on Android 10 or later (Android 9 support is experimental starting with `0.1.14-beta.2`). If you used the earlier separate “Wrappli Mic” build, back up there and restore here. Do not uninstall the web apps themselves.
 
 Verify `sha256sum -c SHA256SUMS` in the download directory. With Android SDK `apksigner verify --print-certs wrappli.apk`, look for this fork’s signing certificate SHA-256:
 
@@ -128,11 +128,11 @@ Verify `sha256sum -c SHA256SUMS` in the download directory. With Android SDK `ap
 127c8dab7c140668681151fc2e90cef443dd0e986fc766a25f930cb7eff063e5
 ```
 
-[GitHub Actions](.github/workflows/release.yml) checks daily at **06:23 UTC** for published upstream releases, starting with `v0.1.14-beta.1`. It processes one pending release per run in publication order. Betas stay pre-releases. The workflow tests and builds without signing secrets, signs separately, and publishes only after verifying the tested commit. The fork maintains its own `README.md` and `.github/` so upstream edits cannot replace the security warning, download links, signing instructions or workflows. Other merge conflicts and failed tests stop publication. Automatic builds rely on trust in upstream code; they are not a manual security review.
+[GitHub Actions](.github/workflows/release.yml) checks daily at **06:23 UTC** for **stable upstream releases only**. Releases must be published, not marked as pre-releases on GitHub, and tagged `vX.Y.Z`. The workflow skips alpha, beta, RC and other suffixed tags even if mislabeled. It processes one pending stable release per run in publication order. The workflow tests and builds without signing secrets, signs separately, and publishes only after verifying the tested commit. The fork maintains its own `README.md` and `.github/` so upstream edits cannot replace the security warning, download links, signing instructions or workflows. Other merge conflicts and failed tests stop publication. Automatic builds rely on trust in upstream code; they are not a manual security review.
 
-When no upstream release is pending, the workflow audits the highest published fork build (including betas) on the first run and every 30 UTC calendar days after the last [successful audit commit](.github/release-audit.md). It verifies the downloaded APK against `SHA256SUMS`, the pinned signing certificate, package identity, version, alignment and the tagged HTTP microphone bridge. Only a successful audit updates the report. This activity helps keep scheduled workflows active. Failures leave the audit due for the next daily check.
+When no stable upstream release is pending, the workflow audits the highest published fork build (including betas) on the first run and every 30 UTC calendar days after the last [successful audit commit](.github/release-audit.md). It verifies the downloaded APK against `SHA256SUMS`, the pinned signing certificate, package identity, version, alignment and the tagged HTTP microphone bridge. Only a successful audit updates the report. This activity helps keep scheduled workflows active. Failures leave the audit due for the next daily check.
 
-For a manual check without merging or releasing, run the workflow on `http-mic` with **`maintenance_only`** selected. It observes the same due date and takes precedence over `fork_update`.
+For a manual check without merging or releasing, run the workflow on `http-mic` with **`maintenance_only`** selected. It observes the same due date and takes precedence over `fork_update`. A manual `fork_update` can rebuild only a stable base. While the latest fork build is beta-based, it waits for a normal sync to merge a stable release.
 
 ## For developers
 

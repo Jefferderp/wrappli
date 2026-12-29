@@ -1,4 +1,4 @@
-"""Select one published release at a time; a failed publication remains pending."""
+"""Select one stable upstream release at a time; failed publications remain pending."""
 import json
 import os
 import re
@@ -30,11 +30,12 @@ def pending(upstream, fork):
         tag = r['tag_name']
         if r['published_at'] < START or tag in done:
             continue
-        if not re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.]+)?', tag):
-            raise ValueError('Unexpected upstream tag format; review manually')
+        # Require both signals: previews can be published without the GitHub flag.
+        if r['prerelease'] is not False or not re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+', tag):
+            continue
         if [a['name'] for a in r['assets'] if a['name'].endswith('.apk')] != ['wrappli.apk']:
             raise ValueError('Expected exactly one upstream wrappli.apk')
-        return tag, r['prerelease']
+        return tag
 
 
 def latest_build(fork):
@@ -65,18 +66,17 @@ if __name__ == '__main__':
     manual_update = os.getenv('FORK_UPDATE') == 'true'
     if manual_update:
         build = int(subprocess.check_output(['git', 'rev-list', '--count', 'HEAD']))
-        item = fork_update(upstream, fork, build)
+        tag = fork_update(upstream, fork, build)
     else:
-        item = pending(upstream, fork)
-    if item:
-        tag, beta = item
-        print(tag, 'pre-release' if beta else 'stable')
+        tag = pending(upstream, fork)
+    if tag:
+        print(tag, 'stable')
         with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
-            print(f'upstream={tag}\nbeta={str(beta).lower()}', file=out)
+            print(f'upstream={tag}', file=out)
     elif not manual_update:
         last, base = latest_build(fork)
-        print(f'No pending upstream releases. Published build: {base}-fork.{last}')
+        print(f'No pending stable upstream releases. Published build: {base}-fork.{last}')
         with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
             print(f'published={base}-fork.{last}', file=out)
     else:
-        print('No new fork commits to release.')
+        print('No new fork commits on an eligible stable base.')
