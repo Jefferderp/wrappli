@@ -291,6 +291,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                     controller.sharedLink?.let { SharedLinkDialog(controller, it) }
+                    if (screen == Screen.HOME && controller.loaded && !controller.busy && !intentOpen() && SelfUpdate.shouldAsk(context, controller.apps.isNotEmpty())) UpdateQuestion()
                     // An extension added in Wrappli's settings, or shared with Wrappli: its page opens next.
                     controller.extensions.offer?.takeIf { it.forPackage == null }?.let { ExtensionOfferDialog(controller.extensions, it, null) }
                     // A script shared or opened with Wrappli: which app it goes into.

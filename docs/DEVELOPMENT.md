@@ -124,8 +124,8 @@ Versions are pinned in `gradle/libs.versions.toml`; the Gradle wrapper is checke
 - Class names in the shell manifest are fully qualified, never relative: the manifest's package
   attribute is rewritten for every app.
 - The apps make no network requests of their own beyond the site, and the manager none beyond the
-  sites the user asks it to read and the daily check for a new release (`SelfUpdate`, can be turned
-  off). No Google Play Services, no analytics.
+  sites the user asks it to read and the daily check for a new release (`SelfUpdate`, only after the user
+  agreed to it). No Google Play Services, no analytics.
 
 ## Sharing an app as a link
 

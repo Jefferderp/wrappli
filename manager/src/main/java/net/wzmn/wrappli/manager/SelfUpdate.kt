@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
@@ -58,7 +59,7 @@ import java.security.MessageDigest
 import kotlin.concurrent.thread
 
 /**
- * New versions of Wrappli itself: once a day (can be turned off) it reads the latest release on
+ * New versions of Wrappli itself: once a day, if the user agreed ([UpdateQuestion]), it reads the latest release on
  * GitHub, and tells about a newer one in a notification of its own channel and on the home screen.
  * Nothing is downloaded or installed until the user says so; Android then accepts the file only if
  * it is signed with the same key.
@@ -72,12 +73,6 @@ object SelfUpdate {
     private const val JOB = 1
     private const val DAY_MS = 24 * 60 * 60 * 1000L
     private const val MAX_APK = 100L * 1024 * 1024
-
-    /** App stores that tell about new versions themselves: installed by one, the check starts off. */
-    private val STORES = listOf(
-        "dev.imranr.obtainium", "org.fdroid.", "com.looker.droidify", "com.machiav3lli.fdroid",
-        "com.aurora.", "app.accrescent.client", "com.android.vending", "com.samsung.android.vending", "com.sec.android.app.samsungapps",
-    )
 
     class Release(val version: String, val notes: String, val url: String, val sha256: String?)
 
@@ -98,13 +93,20 @@ object SelfUpdate {
     fun installedVersion(ctx: Context): String =
         ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName.orEmpty()
 
-    /** On unless a store installed Wrappli; decided once, as later updates change who installed it. */
-    @Synchronized
-    fun enabled(ctx: Context): Boolean {
-        val p = prefs(ctx)
-        if (!p.contains("enabled")) p.edit().putBoolean("enabled", !isStore(installer(ctx))).apply()
-        return p.getBoolean("enabled", true)
-    }
+    /** The daily check runs only after the user agreed to it, in the question or by the switch. */
+    fun enabled(ctx: Context): Boolean = prefs(ctx).run { getBoolean("asked", false) && getBoolean("enabled", false) }
+
+    /** Versions before the question kept only "enabled": off there needs no question, on was never agreed to. */
+    private fun answered(ctx: Context) = prefs(ctx).run { getBoolean("asked", false) || (contains("enabled") && !getBoolean("enabled", false)) }
+
+    /** The first run ever, or the question was closed without an answer: not (again) in this run. */
+    private var firstRun = false
+    private var closed by mutableStateOf(false)
+
+    /** Is it time for the question? A new user first makes an app, or comes back to Wrappli another time. */
+    fun shouldAsk(ctx: Context, hasApps: Boolean) = !closed && !answered(ctx) && (hasApps || !firstRun)
+
+    fun closeQuestion() { closed = true }
 
     /** Pre-releases (test versions) are offered too (owner, 2026-12-19). Off unless chosen. */
     fun preReleases(ctx: Context): Boolean = prefs(ctx).getBoolean("preReleases", false)
@@ -115,22 +117,20 @@ object SelfUpdate {
     }
 
     fun setEnabled(ctx: Context, on: Boolean) {
-        prefs(ctx).edit().putBoolean("enabled", on).apply()
+        prefs(ctx).edit().putBoolean("enabled", on).putBoolean("asked", true).apply()
+        closed = true
         schedule(ctx)
         if (on) check(ctx)
         else ctx.getSystemService(NotificationManager::class.java).cancel(NOTIFICATION)
     }
 
-    fun isStore(installer: String?) = installer != null && STORES.any { installer == it || installer.startsWith(it.trimEnd('.') + ".") }
-
-    private fun installer(ctx: Context): String? = runCatching {
-        if (Build.VERSION.SDK_INT >= 30) ctx.packageManager.getInstallSourceInfo(ctx.packageName).installingPackageName
-        else @Suppress("DEPRECATION") ctx.packageManager.getInstallerPackageName(ctx.packageName)
-    }.getOrNull()
-
     /** Wrappli started, was updated, or the phone restarted: the daily check as the user set it. */
     fun schedule(ctx: Context) {
         val app = ctx.applicationContext
+        if (!prefs(app).contains("opened")) {
+            firstRun = !prefs(app).contains("enabled")
+            prefs(app).edit().putBoolean("opened", true).apply()
+        }
         val jobs = app.getSystemService(JobScheduler::class.java)
         if (!enabled(app)) { jobs.cancel(JOB); return }
         makeChannel(app)
@@ -355,6 +355,19 @@ class SelfUpdateJob : JobService() {
     }
 
     override fun onStopJob(params: JobParameters) = true
+}
+
+/** Asked once: may Wrappli look for new versions by itself? Closed without an answer, it is asked in another run. */
+@Composable
+internal fun UpdateQuestion() {
+    val ctx = LocalContext.current
+    AlertDialog(
+        onDismissRequest = SelfUpdate::closeQuestion,
+        title = { Text(stringResource(R.string.upd_ask_title)) },
+        text = { Text(stringResource(R.string.upd_ask_text)) },
+        confirmButton = { TextButton(onClick = { SelfUpdate.setEnabled(ctx, true) }) { Text(stringResource(R.string.upd_ask_yes)) } },
+        dismissButton = { TextButton(onClick = { SelfUpdate.setEnabled(ctx, false) }) { Text(stringResource(R.string.upd_ask_no)) } },
+    )
 }
 
 @Composable
