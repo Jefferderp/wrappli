@@ -137,8 +137,9 @@ gh attestation verify wrappli.apk --repo arikw/wrappli
 
 ## For developers
 
-How it is built: [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md). Releases:
-[`docs/RELEASING.md`](docs/RELEASING.md). Contributions: [`CONTRIBUTING.md`](CONTRIBUTING.md).
+- [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md): how Wrappli works inside, where to find things in the code, and how to build and change it
+- [`CONTRIBUTING.md`](CONTRIBUTING.md): before a pull request
+- [`docs/RELEASING.md`](docs/RELEASING.md): how a release is made
 
 ## License
 
