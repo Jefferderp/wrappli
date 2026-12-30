@@ -90,6 +90,9 @@ object SelfUpdate {
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("selfUpdate", Context.MODE_PRIVATE)
 
+    /** A version inside a text: "0.1.14-beta.5" keeps its order in right-to-left languages. */
+    fun ltr(version: String) = "\u2066$version\u2069"
+
     fun installedVersion(ctx: Context): String =
         ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName.orEmpty()
 
@@ -324,7 +327,7 @@ object SelfUpdate {
         ctx.getSystemService(NotificationManager::class.java).notify(
             NOTIFICATION,
             Notification.Builder(ctx, CHANNEL).setSmallIcon(R.drawable.ic_stat_update)
-                .setContentTitle(s.getString(R.string.upd_available, r.version))
+                .setContentTitle(s.getString(R.string.upd_available, SelfUpdate.ltr(r.version)))
                 .setContentText(s.getString(R.string.upd_notif_text))
                 .setContentIntent(open).setAutoCancel(true).build(),
         )
@@ -389,10 +392,10 @@ internal fun SelfUpdateScreen(onBack: () -> Unit) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             val r = s.available
             if (r != null) {
-                Text(stringResource(R.string.upd_available, r.version), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.upd_available, SelfUpdate.ltr(r.version)), style = MaterialTheme.typography.titleLarge)
                 if (s.percent == null && !s.waiting) Button(onClick = { SelfUpdate.install(ctx) }, enabled = !s.busy) { Text(stringResource(R.string.main_update)) }
             }
-            Text(stringResource(R.string.upd_installed, remember { SelfUpdate.installedVersion(ctx) }), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.upd_installed, remember { SelfUpdate.ltr(SelfUpdate.installedVersion(ctx)) }), style = MaterialTheme.typography.bodyMedium)
             if (r == null && s.checked) Text(stringResource(R.string.upd_latest), style = MaterialTheme.typography.bodyMedium)
             s.percent?.let { p ->
                 Text(stringResource(R.string.upd_downloading, p), style = MaterialTheme.typography.bodyMedium)

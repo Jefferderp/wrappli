@@ -486,7 +486,7 @@ private fun HomeScreen(c: ManagerController) {
 
             newVersion?.let { r ->
                 item(key = "newVersion") {
-                    ActionCard(stringResource(R.string.upd_available, r.version), stringResource(R.string.main_whats_new), enabled = true, onClick = { c.showUpdates = true })
+                    ActionCard(stringResource(R.string.upd_available, SelfUpdate.ltr(r.version)), stringResource(R.string.main_whats_new), enabled = true, onClick = { c.showUpdates = true })
                 }
             }
 
@@ -757,7 +757,7 @@ private fun EmptyHome(c: ManagerController, newVersion: SelfUpdate.Release?, mod
         newVersion?.let { r ->
             Spacer(Modifier.height(12.dp))
             Box(Modifier.graphicsLayer { alpha = fade }) {
-                ActionCard(stringResource(R.string.upd_available, r.version), stringResource(R.string.main_whats_new), enabled = true, onClick = { c.showUpdates = true })
+                ActionCard(stringResource(R.string.upd_available, SelfUpdate.ltr(r.version)), stringResource(R.string.main_whats_new), enabled = true, onClick = { c.showUpdates = true })
             }
         }
         ConfirmInstallButton(c)
