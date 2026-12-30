@@ -274,8 +274,8 @@ fun siteChanges(ctx: android.content.Context, r: AppRecord, s: SiteSnapshot, sam
     val o = r.overrides
     if (s.label != null && s.label != r.label && !justHost(s.label, r) && Field.LABEL !in o) add(ctx.getString(R.string.core_change_name, s.label))
     if (!sameIcon && s.iconUrl != r.site.iconUrl && !r.iconIsUsers) add(ctx.getString(R.string.core_change_icon))
-    if (s.themeColor != null && s.themeColor != r.themeColor && Field.COLOR !in o) add(ctx.getString(R.string.core_change_color, CssColor.toHex(s.themeColor)))
-    else if (backgroundShows(r, s)) add(ctx.getString(R.string.core_change_background, CssColor.toHex(s.backgroundColor!!)))
+    if (s.themeColor != null && s.themeColor != r.themeColor && Field.COLOR !in o) add(ctx.getString(R.string.core_change_color, "\u2066${CssColor.toHex(s.themeColor)}\u2069"))
+    else if (backgroundShows(r, s)) add(ctx.getString(R.string.core_change_background, "\u2066${CssColor.toHex(s.backgroundColor!!)}\u2069"))
 }
 
 /**
