@@ -331,7 +331,7 @@ defaults, the note numbers and the links; add the setting to `AppRecordJsonTest`
 
 ## Conventions
 
-- **Network:** Wrappli connects only for something the user asked for or agreed to, and the apps only
+- **Network:** Wrappli connects only for something the user asked for, and for the daily look for a new version (`SelfUpdate`: can be turned off, off at first when installed by an app store), and the apps only
   for their sites and for features the user turned on. No Google Play Services, no analytics.
 - **Generic rules, not lists of sites:** fixes work from what a page or a manifest says, not from its
   address.

@@ -120,8 +120,9 @@ extensions.
 
 Android 9 or later (9 from 0.1.14, on trial), on phones, tablets and Android TV. No Google Play Services, no analytics, no telemetry: Wrappli only connects to
 the sites you ask it to read, to what you turn on yourself (filter lists, extensions, notifications), to
-Wikidata when you look for a site by its name, to public icon collections (through jsDelivr) when you search them for an icon, and, only if you agree when Wrappli asks, once a day to GitHub to see if there is a new Wrappli version (it
-sends nothing about you or your apps; turn it on or off under **Check for updates** in Wrappli's settings).
+Wikidata when you look for a site by its name, to public icon collections (through jsDelivr) when you search them for an icon, and once a day to GitHub to see if there is a new Wrappli version (it
+sends nothing about you or your apps; turn it on or off under **Check for updates** in Wrappli's settings). Installed with
+Obtainium or an app store, this check starts off; if you installed from F-Droid, Wrappli asks once whether you want it.
 
 ### The APK is built from this code
 

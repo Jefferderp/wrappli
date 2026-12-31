@@ -23,4 +23,21 @@ class SelfUpdateTest {
         assertFalse(SelfUpdate.newer("0.1.11", "0.1.12-beta.1"))
     }
 
+    @Test fun storesTellAboutUpdatesThemselves() {
+        assertTrue(SelfUpdate.isStore("dev.imranr.obtainium"))
+        assertTrue(SelfUpdate.isStore("dev.imranr.obtainium.fdroid"))
+        assertTrue(SelfUpdate.isStore("org.fdroid.fdroid"))
+        assertFalse(SelfUpdate.isStore("com.android.packageinstaller"))
+        assertFalse(SelfUpdate.isStore("org.fdroidish.app"))
+        assertFalse(SelfUpdate.isStore(null))
+    }
+
+    @Test fun onlyFDroidUsersAreAsked() {
+        assertTrue(SelfUpdate.isFDroid("org.fdroid.fdroid"))
+        assertTrue(SelfUpdate.isFDroid("org.fdroid.basic"))
+        assertTrue(SelfUpdate.isFDroid("com.looker.droidify"))
+        assertFalse(SelfUpdate.isFDroid("dev.imranr.obtainium"))
+        assertFalse(SelfUpdate.isFDroid("com.android.packageinstaller"))
+        assertFalse(SelfUpdate.isFDroid(null))
+    }
 }

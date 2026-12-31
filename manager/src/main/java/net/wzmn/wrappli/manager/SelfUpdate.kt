@@ -59,8 +59,9 @@ import java.security.MessageDigest
 import kotlin.concurrent.thread
 
 /**
- * New versions of Wrappli itself: once a day, if the user agreed ([UpdateQuestion]), it reads the latest release on
- * GitHub, and tells about a newer one in a notification of its own channel and on the home screen.
+ * New versions of Wrappli itself: once a day, unless turned off, it reads the latest release on GitHub, and tells
+ * about a newer one in a notification of its own channel and on the home screen. Installed by an app store it starts
+ * off; F-Droid's users are asked once if they want it ([UpdateQuestion]).
  * Nothing is downloaded or installed until the user says so; Android then accepts the file only if
  * it is signed with the same key.
  */
@@ -73,6 +74,15 @@ object SelfUpdate {
     private const val JOB = 1
     private const val DAY_MS = 24 * 60 * 60 * 1000L
     private const val MAX_APK = 100L * 1024 * 1024
+
+    /** F-Droid's own app and others that install from it: nothing is checked without the user's yes, so they are asked. */
+    private val FDROID = listOf("org.fdroid.", "com.looker.droidify", "com.machiav3lli.fdroid")
+
+    /** App stores that tell about new versions themselves: installed by one, the check starts off. */
+    private val STORES = FDROID + listOf(
+        "dev.imranr.obtainium", "com.aurora.", "app.accrescent.client",
+        "com.android.vending", "com.samsung.android.vending", "com.sec.android.app.samsungapps",
+    )
 
     class Release(val version: String, val notes: String, val url: String, val sha256: String?)
 
@@ -96,18 +106,30 @@ object SelfUpdate {
     fun installedVersion(ctx: Context): String =
         ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName.orEmpty()
 
-    /** The daily check runs only after the user agreed to it, in the question or by the switch. */
-    fun enabled(ctx: Context): Boolean = prefs(ctx).run { getBoolean("asked", false) && getBoolean("enabled", false) }
+    /** On, unless the user turned it off or Wrappli came from an app store. */
+    fun enabled(ctx: Context): Boolean {
+        val p = prefs(ctx)
+        if (!p.contains("enabled")) p.edit().putBoolean("enabled", !isStore(installer(ctx))).apply()
+        return p.getBoolean("enabled", true)
+    }
 
-    /** Versions before the question kept only "enabled": off there needs no question, on was never agreed to. */
-    private fun answered(ctx: Context) = prefs(ctx).run { getBoolean("asked", false) || (contains("enabled") && !getBoolean("enabled", false)) }
+    fun isStore(installer: String?) = isOneOf(installer, STORES)
+    fun isFDroid(installer: String?) = isOneOf(installer, FDROID)
+    private fun isOneOf(installer: String?, names: List<String>) =
+        installer != null && names.any { installer == it || installer.startsWith(it.trimEnd('.') + ".") }
+
+    private fun installer(ctx: Context): String? = runCatching {
+        if (Build.VERSION.SDK_INT >= 30) ctx.packageManager.getInstallSourceInfo(ctx.packageName).installingPackageName
+        else @Suppress("DEPRECATION") ctx.packageManager.getInstallerPackageName(ctx.packageName)
+    }.getOrNull()
 
     /** The first run ever, or the question was closed without an answer: not (again) in this run. */
     private var firstRun = false
     private var closed by mutableStateOf(false)
 
-    /** Is it time for the question? A new user first makes an app, or comes back to Wrappli another time. */
-    fun shouldAsk(ctx: Context, hasApps: Boolean) = !closed && !answered(ctx) && (hasApps || !firstRun)
+    /** Is it time for the question (F-Droid's users only)? A new user first makes an app, or comes back another time. */
+    fun shouldAsk(ctx: Context, hasApps: Boolean) =
+        !closed && (hasApps || !firstRun) && !prefs(ctx).getBoolean("asked", false) && !enabled(ctx) && isFDroid(installer(ctx))
 
     fun closeQuestion() { closed = true }
 
