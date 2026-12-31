@@ -96,6 +96,20 @@ They are WebView apps, not full Progressive Web Apps:
 - Not yet: sites that ask for a password in a browser dialog (HTTP authentication).
 - The floating video window does not work well with every site.
 
+## Extensions
+
+- **Chrome's and Firefox's both work.** They are built almost the same way: scripts and pages that use a
+  shared set of functions. Android's WebView can't run extensions, so Wrappli runs their scripts and
+  provides those functions. Nothing from Firefox's engine is in the apps: they run only on WebView,
+  which is Chromium.
+- **Experimental.** Not every function is covered, so some extensions won't work. They need Android
+  System WebView 146 or later, which Android 9 doesn't get.
+- **Off until you turn them on**, in each app you choose. Before adding an extension Wrappli shows what it
+  asks for, and an update that asks for more needs your approval first.
+- **Add only extensions you trust.** As in a browser, an extension can read and change the pages it runs
+  on. It can't reach the pages or sign-ins of your other apps, and its own settings and data are separate
+  in each app unless you choose to share them.
+
 ## The signing key: back it up
 
 All your apps are signed on the phone with one key that Wrappli creates. Android only accepts an
