@@ -56,6 +56,7 @@ interface AppSettingsState {
     var backgroundPlay: Boolean
     var pictureInPicture: Boolean
     var videoTurn: String
+    var screenOrientation: String
     var fullScreen: Boolean
     var safeBrowsing: Boolean
     var keepNavigationBar: Boolean
@@ -69,6 +70,7 @@ interface AppSettingsState {
     var menuHidden: Boolean
     var autoRefreshEvery: Int
     var readerLinks: Boolean
+    var askDownload: Boolean
     var tvLinks: Boolean
     var clearOnOpen: Boolean
     var otherSitesBrowser: Boolean
@@ -190,6 +192,9 @@ class Draft(val inputUrl: String) : AppSettingsState {
     override var backgroundPlay by mutableStateOf(false)
     override var pictureInPicture by mutableStateOf(false)
     override var videoTurn by mutableStateOf(VideoTurn.VIDEO)
+    override var screenOrientation by mutableStateOf(ScreenOrientation.SITE)
+    /** The site's manifest asks for this orientation. */
+    var siteOrientation: String? = null
     override var fullScreen by mutableStateOf(false)
     override var safeBrowsing by mutableStateOf(false)
     override var keepNavigationBar by mutableStateOf(false)
@@ -203,6 +208,7 @@ class Draft(val inputUrl: String) : AppSettingsState {
     override var menuHidden by mutableStateOf(false)
     override var autoRefreshEvery by mutableStateOf(60)
     override var readerLinks by mutableStateOf(true)
+    override var askDownload by mutableStateOf(true)
     override var tvLinks by mutableStateOf(true)
     override var clearOnOpen by mutableStateOf(false)
     override var otherSitesBrowser by mutableStateOf(false)
@@ -268,6 +274,7 @@ class EditState(record0: AppRecord, icon: ByteArray?, val copiedFrom: String? = 
     override var backgroundPlay by mutableStateOf(record.backgroundPlay)
     override var pictureInPicture by mutableStateOf(record.pictureInPicture)
     override var videoTurn by mutableStateOf(record.videoTurn)
+    override var screenOrientation by mutableStateOf(record.screenOrientation)
     override var fullScreen by mutableStateOf(record.fullScreen)
     override var safeBrowsing by mutableStateOf(record.safeBrowsing)
     override var keepNavigationBar by mutableStateOf(record.keepNavigationBar)
@@ -281,6 +288,7 @@ class EditState(record0: AppRecord, icon: ByteArray?, val copiedFrom: String? = 
     override var menuHidden by mutableStateOf(record.menuHidden)
     override var autoRefreshEvery by mutableStateOf(record.autoRefreshEvery)
     override var readerLinks by mutableStateOf(record.readerLinks)
+    override var askDownload by mutableStateOf(record.askDownload)
     override var tvLinks by mutableStateOf(record.tvLinks)
     override var clearOnOpen by mutableStateOf(record.clearOnOpen)
     override var otherSitesBrowser by mutableStateOf(record.otherSitesBrowser)
@@ -718,6 +726,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
                 d.startUrl = m.startUrl
                 d.scope = m.scope
                 d.display = m.display
+                d.siteOrientation = m.orientation
                 // The site asks for the whole screen in its manifest: where the app starts.
                 d.fullScreen = m.display == "fullscreen"
                 d.themeHex = m.themeColor?.let(CssColor::toHex).orEmpty()
@@ -888,6 +897,8 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
             backgroundPlay = d.backgroundPlay,
             pictureInPicture = d.pictureInPicture,
             videoTurn = d.videoTurn,
+            screenOrientation = d.screenOrientation,
+            siteOrientation = d.siteOrientation,
             fullScreen = d.fullScreen,
             safeBrowsing = d.safeBrowsing,
             keepNavigationBar = d.keepNavigationBar,
@@ -901,6 +912,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
             menuHidden = d.menuHidden,
             autoRefreshEvery = d.autoRefreshEvery,
             readerLinks = d.readerLinks,
+            askDownload = d.askDownload,
             tvLinks = d.tvLinks,
             clearOnOpen = d.clearOnOpen,
             otherSitesBrowser = d.otherSitesBrowser,
@@ -1363,6 +1375,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
             backgroundPlay = e.backgroundPlay,
             pictureInPicture = e.pictureInPicture,
             videoTurn = e.videoTurn,
+            screenOrientation = e.screenOrientation,
             fullScreen = e.fullScreen,
             safeBrowsing = e.safeBrowsing,
             keepNavigationBar = e.keepNavigationBar,
@@ -1376,6 +1389,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
             menuHidden = e.menuHidden,
             autoRefreshEvery = e.autoRefreshEvery,
             readerLinks = e.readerLinks,
+            askDownload = e.askDownload,
             tvLinks = e.tvLinks,
             clearOnOpen = e.clearOnOpen,
             otherSitesBrowser = e.otherSitesBrowser,
@@ -1485,6 +1499,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
             backgroundPlay = e.backgroundPlay,
             pictureInPicture = e.pictureInPicture,
             videoTurn = e.videoTurn,
+            screenOrientation = e.screenOrientation,
             fullScreen = e.fullScreen,
             safeBrowsing = e.safeBrowsing,
             keepNavigationBar = e.keepNavigationBar,
@@ -1498,6 +1513,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
             menuHidden = e.menuHidden,
             autoRefreshEvery = e.autoRefreshEvery,
             readerLinks = e.readerLinks,
+            askDownload = e.askDownload,
             tvLinks = e.tvLinks,
             clearOnOpen = e.clearOnOpen,
             otherSitesBrowser = e.otherSitesBrowser,

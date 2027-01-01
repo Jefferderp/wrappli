@@ -291,6 +291,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                     controller.sharedLink?.let { SharedLinkDialog(controller, it) }
+                    if (screen == Screen.HOME && controller.loaded && !controller.busy && !intentOpen() && SelfUpdate.shouldAsk(context, controller.apps.isNotEmpty())) UpdateQuestion()
                     // An extension added in Wrappli's settings, or shared with Wrappli: its page opens next.
                     controller.extensions.offer?.takeIf { it.forPackage == null }?.let { ExtensionOfferDialog(controller.extensions, it, null) }
                     // A script shared or opened with Wrappli: which app it goes into.
@@ -485,7 +486,7 @@ private fun HomeScreen(c: ManagerController) {
 
             newVersion?.let { r ->
                 item(key = "newVersion") {
-                    ActionCard(stringResource(R.string.upd_available, r.version), stringResource(R.string.main_whats_new), enabled = true, onClick = { c.showUpdates = true })
+                    ActionCard(stringResource(R.string.upd_available, SelfUpdate.ltr(r.version)), stringResource(R.string.main_whats_new), enabled = true, onClick = { c.showUpdates = true })
                 }
             }
 
@@ -756,7 +757,7 @@ private fun EmptyHome(c: ManagerController, newVersion: SelfUpdate.Release?, mod
         newVersion?.let { r ->
             Spacer(Modifier.height(12.dp))
             Box(Modifier.graphicsLayer { alpha = fade }) {
-                ActionCard(stringResource(R.string.upd_available, r.version), stringResource(R.string.main_whats_new), enabled = true, onClick = { c.showUpdates = true })
+                ActionCard(stringResource(R.string.upd_available, SelfUpdate.ltr(r.version)), stringResource(R.string.main_whats_new), enabled = true, onClick = { c.showUpdates = true })
             }
         }
         ConfirmInstallButton(c)
@@ -1320,7 +1321,7 @@ private fun DraftScreen(c: ManagerController, d: Draft) {
                 }
             }
             if (d.scriptAddresses.isNotEmpty()) {
-                ScriptsCheck(d.addScripts, stringResource(R.string.share_add_scripts), stringResource(R.string.share_add_scripts_desc), d.scriptAddresses) { c.setSharedScripts(d, it) }
+                ShareCheck(d.addScripts, stringResource(R.string.share_add_scripts), stringResource(R.string.share_add_scripts_desc), d.scriptAddresses) { c.setSharedScripts(d, it) }
                 if (d.scriptsLoading) Text(stringResource(R.string.upd_checking), style = MaterialTheme.typography.bodySmall)
                 if (d.scripts.isNotEmpty()) Text(d.scripts.joinToString(" · ") { "✓ " + it.meta.name }, style = MaterialTheme.typography.bodyMedium)
                 d.scriptError?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
@@ -1359,6 +1360,7 @@ private val FINDABLE = listOf(
     Findable(R.string.main_pull_gesture, R.string.main_what_pulling_does, SettingsPage.BEHAVIOR),
     Findable(R.string.reader_always, R.string.reader_always_desc, SettingsPage.BEHAVIOR),
     Findable(R.string.reader_links, R.string.reader_links_desc, SettingsPage.BEHAVIOR),
+    Findable(R.string.ask_download, R.string.ask_download_desc, SettingsPage.BEHAVIOR),
     Findable(R.string.refresh_auto, R.string.refresh_auto_short, SettingsPage.BEHAVIOR),
     Findable(R.string.refresh_away, R.string.refresh_away_detail, SettingsPage.BEHAVIOR),
     Findable(R.string.refresh_saver, R.string.refresh_saver_desc, SettingsPage.BEHAVIOR),
@@ -1368,6 +1370,7 @@ private val FINDABLE = listOf(
     Findable(R.string.bars_title, R.string.bars_none_detail, SettingsPage.SCREEN),
     Findable(R.string.main_camera_space, null, SettingsPage.SCREEN),
     Findable(R.string.main_show_address, R.string.address_under, SettingsPage.SCREEN),
+    Findable(R.string.orientation_title, R.string.orientation_system_desc, SettingsPage.SCREEN),
     Findable(R.string.main_app_color, null, SettingsPage.LOOK),
     Findable(R.string.main_theme, null, SettingsPage.LOOK),
     Findable(R.string.lang_title, null, SettingsPage.LOOK),
@@ -1524,6 +1527,14 @@ private fun videoTurnLabel(v: String) = stringResource(when (v) {
 })
 
 @Composable
+private fun orientationLabel(v: String) = stringResource(when (v) {
+    ScreenOrientation.SYSTEM -> R.string.orientation_system
+    ScreenOrientation.PORTRAIT -> R.string.orientation_portrait
+    ScreenOrientation.LANDSCAPE -> R.string.orientation_landscape
+    else -> R.string.orientation_site
+})
+
+@Composable
 private fun barsLabel(k: BarsKind) = stringResource(when (k) {
     BarsKind.SHOWN -> R.string.bars_shown
     BarsKind.STATUS -> R.string.bars_status
@@ -1618,6 +1629,16 @@ private fun ScreenAndMenu(s: AppSettingsState, g: Gate, changed: (String) -> Uni
         }
     }
     if (!combos) NeedsUpdateRow(stringResource(R.string.bars_title), g.onUpdate)
+    // A television does not turn.
+    if (!Tv.isTv(LocalContext.current)) Gated(g, "screenOrientation", stringResource(R.string.orientation_title)) {
+        RadioRows(stringResource(R.string.orientation_title), ScreenOrientation.ALL, s.screenOrientation, { orientationLabel(it) },
+            detail = { stringResource(when (it) {
+                ScreenOrientation.SYSTEM -> R.string.orientation_system_desc
+                ScreenOrientation.PORTRAIT -> R.string.orientation_portrait_desc
+                ScreenOrientation.LANDSCAPE -> R.string.orientation_landscape_desc
+                else -> R.string.orientation_site_desc
+            }) }) { s.screenOrientation = it; changed("screenOrientation") }
+    }
 }
 
 @Composable
@@ -1707,6 +1728,9 @@ private fun SettingsGroup(
             // Every page already opens in it: nothing left to choose.
             if (!s.readerAlways) Gated(g, "readerLinks", stringResource(R.string.reader_links)) {
                 SwitchRow(stringResource(R.string.reader_links), stringResource(R.string.reader_links_desc), s.readerLinks) { s.readerLinks = it; changed("readerLinks") }
+            }
+            Gated(g, "askDownload", stringResource(R.string.ask_download)) {
+                SwitchRow(stringResource(R.string.ask_download), stringResource(R.string.ask_download_desc), s.askDownload) { s.askDownload = it; changed("askDownload") }
             }
             Gated(g, "autoRefresh", stringResource(R.string.refresh_auto)) { AutoRefreshRows(s, g, changed) }
         }
@@ -3837,6 +3861,7 @@ private fun defaultsLineName(line: String, extNames: Map<String, String>): Strin
         "pull" -> R.string.main_pull_gesture
         "readerAlways" -> R.string.reader_always
         "readerLinks" -> R.string.reader_links
+        "askDownload" -> R.string.ask_download
         "autoRefresh" -> R.string.refresh_auto
         "autoRefreshSaver" -> R.string.refresh_saver
         "theme" -> R.string.main_theme
@@ -3845,6 +3870,7 @@ private fun defaultsLineName(line: String, extNames: Map<String, String>): Strin
         "backgroundPlay" -> R.string.main_bg_play
         "pictureInPicture" -> R.string.main_floating_video
         "videoTurn" -> R.string.video_turn
+        "screenOrientation" -> R.string.orientation_title
         "blockedPermissions" -> R.string.main_site_permissions
         "clearOnOpen" -> R.string.notif_clear
         "otherSitesBrowser" -> R.string.links_out_title
@@ -3871,6 +3897,7 @@ private fun defaultsLineValue(line: String, s: AppSettingsState, ext: Set<String
         "pull" -> if (s.pullOn) pullLabel(s.pullAction) else onOff(false)
         "readerAlways" -> onOff(s.readerAlways)
         "readerLinks" -> onOff(s.readerLinks)
+        "askDownload" -> onOff(s.askDownload)
         "autoRefresh" -> if (!s.autoRefresh) onOff(false) else {
             val locale = LocalContext.current.resources.configuration.locales[0]
             val v = s.autoRefreshEvery
@@ -3888,6 +3915,7 @@ private fun defaultsLineValue(line: String, s: AppSettingsState, ext: Set<String
         "backgroundPlay" -> onOff(s.backgroundPlay)
         "pictureInPicture" -> onOff(s.pictureInPicture)
         "videoTurn" -> videoTurnLabel(s.videoTurn)
+        "screenOrientation" -> orientationLabel(s.screenOrientation)
         "clearOnOpen" -> onOff(s.clearOnOpen)
         "otherSitesBrowser" -> linksOutLabel(linksOutOf(s))
         "incognito" -> onOff(s.incognito)

@@ -109,7 +109,7 @@ open class MainActivity : Activity(), PageFeatures {
     /** What the page plays now (audible), for the "now playing" card and the floating window. */
     private var media: MediaWatch.State? = null
     private val mediaWatch = MediaWatch({ at, inPage -> if (floats && (inPage || fullscreen.isOn)) floating?.show(at) }, { w, h -> fullscreen.onSize(w, h) }) { s -> onMedia(s) }
-    private val downloads by lazy { Downloads(this) }
+    private val downloads by lazy { Downloads(this) { config.askDownload } }
     private val sitePermissions by lazy { SitePermissions(this, config) }
     private var httpMic: HttpMic? = null
     private val problems by lazy { ConnectionProblems(this, config, ::openExternally, ::openManager) }
@@ -153,6 +153,7 @@ open class MainActivity : Activity(), PageFeatures {
         // A new language from Wrappli: Android makes the screen again in it (Android 13+).
         AppLanguage.apply(this, config)
         Appearance.applyTheme(this, config)
+        ScreenTurn.apply(this, config)
         title = config.name
         actions = SiteActions(applicationContext)
         // Long-press actions of earlier versions (copy, share, open in browser); only the site's own stay.
@@ -165,7 +166,7 @@ open class MainActivity : Activity(), PageFeatures {
         UserScriptRunner.sync(applicationContext, config, link)
         Extensions.sync(applicationContext, config, link)
         // A report that changed something means the manager now has an update to offer.
-        reporter = MetadataReporter(applicationContext, config, actions, link) { updates.check() }
+        reporter = MetadataReporter(applicationContext, config, actions, link, { applyOrientation() }) { updates.check() }
         otherAddresses = OtherAddresses(applicationContext, config, link)
         appHosts = AppHosts(applicationContext) { config }
         config.backgroundColor?.let { window.decorView.setBackgroundColor(it) }
@@ -701,6 +702,7 @@ open class MainActivity : Activity(), PageFeatures {
     }
 
     override val permissions: SitePermissions get() = sitePermissions
+    override val login get() = config.login
     override fun showFullScreen(view: android.view.View, callback: WebChromeClient.CustomViewCallback) = fullscreen.show(view, callback)
     override fun hideFullScreen() = fullscreen.hide()
 
@@ -833,7 +835,7 @@ open class MainActivity : Activity(), PageFeatures {
                 val name = w.title?.takeIf { it.isNotBlank() } ?: config.name
                 runCatching { getSystemService(android.print.PrintManager::class.java)?.print(name, w.createPrintDocumentAdapter(name), null) }
             }
-            R.string.download -> (popups.webView ?: web).let { w -> w.url?.let { downloads.start(w, it, w.settings.userAgentString, null, null) } }
+            R.string.download -> (popups.webView ?: web).let { w -> w.url?.let { downloads.start(w, it, w.settings.userAgentString, null, null, chosen = true) } }
             R.string.update_app -> updates.confirmFromMenu()
             R.string.app_settings -> updates.openSettings(::openManager)
             R.string.extensions -> Extensions.openFrom(this)
@@ -985,6 +987,12 @@ open class MainActivity : Activity(), PageFeatures {
         window.decorView.requestApplyInsets()
     }
 
+    /** The site was read and asks for another orientation: at once, or when the full-screen video ends. */
+    private fun applyOrientation() {
+        if (isDestroyed) return
+        if (fullscreen.isOn) fullscreen.turnAfter(ScreenTurn.of(this, config)) else ScreenTurn.apply(this, config)
+    }
+
     /** In full screen the page may use the strip beside the camera (Android 9–14; later ones always let it). */
     private fun useCutout() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P || !config.fullScreen) return
@@ -1046,8 +1054,8 @@ open class MainActivity : Activity(), PageFeatures {
         w.setOnLongClickListener { longPress.onLongPress(w) }
         (w as? ShellWebView)?.selectionItems = { menu, mode -> longPress.selectionItems(w, menu, mode) }
         CookieManager.getInstance().setAcceptThirdPartyCookies(w, false)
-        w.setDownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
-            downloads.start(w, url, userAgent, contentDisposition, mimeType)
+        w.setDownloadListener { url, userAgent, contentDisposition, mimeType, size ->
+            downloads.start(w, url, userAgent, contentDisposition, mimeType, size)
         }
         Appearance.applyTo(w, config)
         TextAndZoom.applyTo(w)
@@ -1133,6 +1141,7 @@ open class MainActivity : Activity(), PageFeatures {
             problems.onSslError(view, handler, error, pageHost, requestedHost)
 
         override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
+            super.onPageStarted(view, url, favicon)
             pageHost = url?.let { Uri.parse(it).host }
             if (view === web) httpMic?.reset()
             if (view === web) loginWatch.onPageStarted()
@@ -1150,6 +1159,7 @@ open class MainActivity : Activity(), PageFeatures {
             if (!request.isForMainFrame) return false
             val url = request.url
             requestedHost = url.host
+            gate.redirect(url.toString())
             when (url.scheme?.lowercase()) {
                 // Every web page stays in the app, as in an installed web app: sign-in through
                 // another site ("Login with GitHub") must keep its cookies here, and the browser
