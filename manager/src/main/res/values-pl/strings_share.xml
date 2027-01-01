@@ -10,4 +10,6 @@
     <string name="share_scripts_desc">Wysyłane są tylko ich adresy: drugi telefon pobiera je po zapytaniu. Skrypty dodane z pliku nie są wysyłane.</string>
     <string name="share_add_scripts">Dodaj też skrypty użytkownika z linku</string>
     <string name="share_add_scripts_desc">Skrypt może czytać i zmieniać wszystko w tej witrynie, także gdy jesteś zalogowany. Włącz tylko, jeśli ufasz nadawcy linku.</string>
+    <string name="share_login">Wyślij też nazwę użytkownika i hasło</string>
+    <string name="share_login_desc">Są częścią adresu tej aplikacji. Każdy, kto ma link, może je odczytać. Bez nich strona może się nie otworzyć na drugim telefonie.</string>
 </resources>

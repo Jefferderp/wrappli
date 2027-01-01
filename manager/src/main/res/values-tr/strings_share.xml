@@ -10,4 +10,6 @@
     <string name="share_scripts_desc">Yalnızca adresleri gönderilir: diğer telefon sorduktan sonra indirir. Dosyadan eklenen betikler gönderilmez.</string>
     <string name="share_add_scripts">Bağlantıdaki kullanıcı betiklerini de ekle</string>
     <string name="share_add_scripts_desc">Betik, oturumunuz açıkken bile bu sitedeki her şeyi okuyup değiştirebilir. Yalnızca bağlantıyı gönderene güveniyorsanız açın.</string>
+    <string name="share_login">Kullanıcı adını ve şifreyi de gönder</string>
+    <string name="share_login_desc">Bunlar bu uygulamanın adresinde yazılı. Bağlantıya sahip olan herkes bunları okuyabilir. Bunlar olmadan site diğer telefonda açılmayabilir.</string>
 </resources>

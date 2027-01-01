@@ -10,4 +10,6 @@
     <string name="share_scripts_desc">送られるのはアドレスだけで、相手のスマートフォンが確認のうえダウンロードします。ファイルから追加したスクリプトは送られません。</string>
     <string name="share_add_scripts">リンクのユーザースクリプトも追加する</string>
     <string name="share_add_scripts_desc">スクリプトは、ログイン中も含め、このサイトのすべてを読み取り、変更できます。リンクの送信者を信頼できる場合だけオンにしてください。</string>
+    <string name="share_login">ユーザー名とパスワードも送る</string>
+    <string name="share_login_desc">このアプリのアドレスに含まれています。リンクを持っている人は誰でも読めます。含めないと、相手のスマートフォンでサイトが開かないことがあります。</string>
 </resources>

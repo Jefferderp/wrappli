@@ -10,4 +10,6 @@
     <string name="share_scripts_desc">Alleen hun adressen worden verzonden: de andere telefoon downloadt ze na een vraag. Scripts uit een bestand worden niet verzonden.</string>
     <string name="share_add_scripts">Ook de gebruikersscripts uit de link toevoegen</string>
     <string name="share_add_scripts_desc">Een script kan alles op deze site lezen en wijzigen, ook als je bent aangemeld. Zet dit alleen aan als je de afzender van de link vertrouwt.</string>
+    <string name="share_login">Ook de gebruikersnaam en het wachtwoord verzenden</string>
+    <string name="share_login_desc">Ze staan in het adres van deze app. Iedereen die de link heeft, kan ze lezen. Zonder deze gegevens opent de site mogelijk niet op de andere telefoon.</string>
 </resources>

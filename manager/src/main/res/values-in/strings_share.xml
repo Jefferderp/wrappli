@@ -10,4 +10,6 @@
     <string name="share_scripts_desc">Hanya alamatnya yang dikirim: ponsel lain mengunduhnya setelah bertanya. Skrip yang ditambahkan dari file tidak dikirim.</string>
     <string name="share_add_scripts">Tambahkan juga skrip pengguna dari tautan</string>
     <string name="share_add_scripts_desc">Skrip dapat membaca dan mengubah semuanya di situs ini, juga saat Anda login. Aktifkan hanya jika Anda memercayai pengirim tautan.</string>
+    <string name="share_login">Kirim juga nama pengguna dan sandi</string>
+    <string name="share_login_desc">Keduanya ada di alamat aplikasi ini. Siapa pun yang memiliki link dapat membacanya. Tanpa keduanya, situs mungkin tidak terbuka di ponsel lain.</string>
 </resources>

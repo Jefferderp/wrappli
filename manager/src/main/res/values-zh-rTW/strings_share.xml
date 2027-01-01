@@ -10,4 +10,6 @@
     <string name="share_scripts_desc">只會傳送腳本網址：對方手機會在詢問後下載。從檔案加入的腳本不會傳送。</string>
     <string name="share_add_scripts">一併加入連結中的使用者腳本</string>
     <string name="share_add_scripts_desc">腳本可以讀取和變更此網站上的所有內容，包括你登入時。只有信任連結傳送者時才開啟。</string>
+    <string name="share_login">一併傳送使用者名稱和密碼</string>
+    <string name="share_login_desc">它們包含在此應用程式的網址中。任何擁有連結的人都能看到。如果不傳送，網站在對方手機上可能無法開啟。</string>
 </resources>

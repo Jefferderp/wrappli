@@ -1321,7 +1321,7 @@ private fun DraftScreen(c: ManagerController, d: Draft) {
                 }
             }
             if (d.scriptAddresses.isNotEmpty()) {
-                ScriptsCheck(d.addScripts, stringResource(R.string.share_add_scripts), stringResource(R.string.share_add_scripts_desc), d.scriptAddresses) { c.setSharedScripts(d, it) }
+                ShareCheck(d.addScripts, stringResource(R.string.share_add_scripts), stringResource(R.string.share_add_scripts_desc), d.scriptAddresses) { c.setSharedScripts(d, it) }
                 if (d.scriptsLoading) Text(stringResource(R.string.upd_checking), style = MaterialTheme.typography.bodySmall)
                 if (d.scripts.isNotEmpty()) Text(d.scripts.joinToString(" · ") { "✓ " + it.meta.name }, style = MaterialTheme.typography.bodyMedium)
                 d.scriptError?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }

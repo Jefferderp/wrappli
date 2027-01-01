@@ -10,4 +10,6 @@
     <string name="share_scripts_desc">仅发送脚本地址：对方手机会在询问后下载。从文件添加的脚本不会发送。</string>
     <string name="share_add_scripts">同时添加链接中的用户脚本</string>
     <string name="share_add_scripts_desc">脚本可以读取和更改此网站上的所有内容，包括您登录时。仅在信任链接发送者时开启。</string>
+    <string name="share_login">同时发送用户名和密码</string>
+    <string name="share_login_desc">它们包含在此应用的网址中。任何拥有链接的人都能看到。如果不发送，网站在对方手机上可能无法打开。</string>
 </resources>

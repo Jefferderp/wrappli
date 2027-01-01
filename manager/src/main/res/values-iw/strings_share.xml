@@ -10,4 +10,6 @@
     <string name="share_scripts_desc">נשלחות רק הכתובות שלהם: הטלפון השני מוריד אותם, אחרי ששאל. סקריפטים שהוספתם מקובץ לא נשלחים.</string>
     <string name="share_add_scripts">להוסיף גם את סקריפטי המשתמש מהקישור</string>
     <string name="share_add_scripts_desc">סקריפט יכול לקרוא ולשנות כל דבר באתר הזה, גם כשאתם מחוברים. הפעילו רק אם אתם סומכים על מי ששלח את הקישור.</string>
+    <string name="share_login">לשלוח גם את שם המשתמש והסיסמה</string>
+    <string name="share_login_desc">הם חלק מהכתובת של האפליקציה. כל מי שהקישור אצלו יכול לקרוא אותם. בלעדיהם ייתכן שהאתר לא ייפתח בטלפון השני.</string>
 </resources>

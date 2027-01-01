@@ -10,4 +10,6 @@
     <string name="share_scripts_desc">Chỉ gửi địa chỉ của chúng: điện thoại kia tải xuống sau khi hỏi. Tập lệnh thêm từ tệp không được gửi.</string>
     <string name="share_add_scripts">Thêm cả tập lệnh người dùng từ liên kết</string>
     <string name="share_add_scripts_desc">Tập lệnh có thể đọc và thay đổi mọi thứ trên trang này, kể cả khi bạn đã đăng nhập. Chỉ bật nếu bạn tin người gửi liên kết.</string>
+    <string name="share_login">Gửi cả tên người dùng và mật khẩu</string>
+    <string name="share_login_desc">Chúng nằm trong địa chỉ của ứng dụng này. Bất kỳ ai có đường liên kết đều đọc được. Nếu không có chúng, trang web có thể không mở được trên điện thoại kia.</string>
 </resources>

@@ -10,4 +10,6 @@
     <string name="share_scripts_desc">Seules leurs adresses sont envoyées : l\'autre téléphone les télécharge après avoir demandé. Ceux ajoutés depuis un fichier ne sont pas envoyés.</string>
     <string name="share_add_scripts">Ajouter aussi les scripts utilisateur du lien</string>
     <string name="share_add_scripts_desc">Un script peut tout lire et tout modifier sur ce site, même lorsque vous êtes connecté. Activez seulement si vous faites confiance à l\'expéditeur du lien.</string>
+    <string name="share_login">Envoyer aussi le nom d\'utilisateur et le mot de passe</string>
+    <string name="share_login_desc">Ils font partie de l\'adresse de cette appli. Toute personne ayant le lien peut les lire. Sans eux, le site risque de ne pas s\'ouvrir sur l\'autre téléphone.</string>
 </resources>
