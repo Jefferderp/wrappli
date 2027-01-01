@@ -11,6 +11,9 @@ class SiteLogin private constructor(private val origin: String, val user: String
     /** [url] is on the very site (scheme, host and port) the login was written for. */
     fun isFor(url: String): Boolean = parts(url)?.let { originOf(it) } == origin
 
+    /** [host], as the engine names it (an IPv6 address with or without its brackets), is the site's. */
+    fun isHost(host: String): Boolean = hostOf(origin) == host.lowercase().removeSurrounding("[", "]")
+
     // By value: the app compares its settings to notice a change. No toString: it would show the password.
     override fun equals(other: Any?) = other is SiteLogin && other.origin == origin && other.user == user && other.password == password
     override fun hashCode() = listOf(origin, user, password).hashCode()
@@ -32,6 +35,12 @@ class SiteLogin private constructor(private val origin: String, val user: String
             if (user.isEmpty() && password.isEmpty()) return clean to null
             return clean to SiteLogin(originOf(m), user, password)
         }
+
+        /** Scheme, host and port of an http(s) address; null for any other. */
+        fun originOf(url: String): String? = parts(url)?.let { originOf(it) }
+
+        /** The host of an origin ([originOf]) or an http(s) address, without brackets or port. */
+        fun hostOf(url: String): String? = originOf(url)?.substringAfter("://")?.replace(Regex(":\\d*$"), "")?.removeSurrounding("[", "]")
 
         private fun parts(url: String) = URL.find(url)
 

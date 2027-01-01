@@ -12,4 +12,5 @@
     <string name="share_add_scripts_desc">スクリプトは、ログイン中も含め、このサイトのすべてを読み取り、変更できます。リンクの送信者を信頼できる場合だけオンにしてください。</string>
     <string name="share_login">ユーザー名とパスワードも送る</string>
     <string name="share_login_desc">リンクを持っている人は誰でも読めます。</string>
+    <string name="login_note_108">アプリのアドレスに含まれるユーザー名とパスワード: 読み込めなかったサイトの一部が動作するようになり、パスワードはそのサイトにだけ送信されます。</string>
 </resources>

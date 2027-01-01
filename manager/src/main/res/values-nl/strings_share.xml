@@ -12,4 +12,5 @@
     <string name="share_add_scripts_desc">Een script kan alles op deze site lezen en wijzigen, ook als je bent aangemeld. Zet dit alleen aan als je de afzender van de link vertrouwt.</string>
     <string name="share_login">Ook de gebruikersnaam en het wachtwoord verzenden</string>
     <string name="share_login_desc">Iedereen die de link heeft, kan ze lezen.</string>
+    <string name="login_note_108">Gebruikersnaam en wachtwoord in het adres van een app: delen van zulke sites die niet laadden, werken nu, en het wachtwoord gaat alleen naar die site.</string>
 </resources>

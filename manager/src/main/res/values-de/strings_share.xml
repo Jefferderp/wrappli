@@ -12,4 +12,5 @@
     <string name="share_add_scripts_desc">Ein Skript kann auf dieser Website alles lesen und ändern, auch wenn du angemeldet bist. Nur einschalten, wenn du dem Absender vertraust.</string>
     <string name="share_login">Auch Benutzername und Passwort senden</string>
     <string name="share_login_desc">Jeder, der den Link hat, kann sie lesen.</string>
+    <string name="login_note_108">Benutzername und Passwort in der Adresse einer App: Teile solcher Websites, die nicht geladen wurden, funktionieren jetzt, und das Passwort geht nur an diese Website.</string>
 </resources>

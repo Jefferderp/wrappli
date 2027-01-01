@@ -12,4 +12,5 @@
     <string name="share_add_scripts_desc">脚本可以读取和更改此网站上的所有内容，包括您登录时。仅在信任链接发送者时开启。</string>
     <string name="share_login">同时发送用户名和密码</string>
     <string name="share_login_desc">任何拥有链接的人都能看到。</string>
+    <string name="login_note_108">应用网址中的用户名和密码：此类网站中原先无法加载的部分现在可以正常使用，且密码只会发送给该网站。</string>
 </resources>

@@ -1,5 +1,6 @@
 package net.wzmn.wrappli.shell
 
+import android.graphics.Bitmap
 import android.net.Uri
 import android.view.View
 import android.webkit.GeolocationPermissions
@@ -11,6 +12,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import net.wzmn.wrappli.webmanifest.LoginGate
 import net.wzmn.wrappli.webmanifest.SiteLogin
 
 /**
@@ -51,23 +53,18 @@ open class PageChrome(private val f: PageFeatures) : WebChromeClient() {
 }
 
 open class PageClient(private val f: PageFeatures) : WebViewClient() {
-    /** The page last asked for. Set from WebView's network thread. */
-    @Volatile private var pageUrl: String? = null
+    /** When the login in the app's address may be given. */
+    protected val gate = LoginGate()
 
     override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
-        if (request.isForMainFrame) pageUrl = request.url.toString()
+        gate.request(request.url.toString(), request.isForMainFrame, request.method)
         return f.intercept(view, request)
     }
 
-    /**
-     * The site asks for a user name and password: the ones in the app's address, for its own pages.
-     * WebView names only the host that asks, not its port, so the page itself must be the site's too.
-     * Once they were refused they are not given again.
-     */
-    override fun onReceivedHttpAuthRequest(view: WebView, handler: HttpAuthHandler, host: String, realm: String?) {
-        val login = f.login?.takeIf { l -> pageUrl?.let { l.isFor(it) && Uri.parse(it).host.equals(host, ignoreCase = true) } == true }
-        if (login != null && handler.useHttpAuthUsernamePassword()) handler.proceed(login.user, login.password) else handler.cancel()
-    }
+    override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) = gate.shown()
+
+    /** The site asks for a user name and password: the ones in the app's address. Once refused, they are not given again. */
+    override fun onReceivedHttpAuthRequest(view: WebView, handler: HttpAuthHandler, host: String, realm: String?) = gate.answer(f.login, handler, host)
     override fun onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean = RendererGone.survive()
     override fun onPageCommitVisible(view: WebView, url: String?) = f.pageShown(view)
     override fun onPageFinished(view: WebView, url: String?) = f.pageShown(view)
@@ -82,4 +79,9 @@ open class PageClient(private val f: PageFeatures) : WebViewClient() {
         dontResend.sendToTarget()
         view.url?.takeIf { it.startsWith("https://") || it.startsWith("http://") }?.let { view.post { view.loadUrl(it) } }
     }
+}
+
+internal fun LoginGate.answer(login: SiteLogin?, handler: HttpAuthHandler, host: String) {
+    val given = answer(login, host)
+    if (given != null && handler.useHttpAuthUsernamePassword()) handler.proceed(given.user, given.password) else handler.cancel()
 }

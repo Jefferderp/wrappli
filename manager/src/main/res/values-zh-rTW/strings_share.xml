@@ -12,4 +12,5 @@
     <string name="share_add_scripts_desc">腳本可以讀取和變更此網站上的所有內容，包括你登入時。只有信任連結傳送者時才開啟。</string>
     <string name="share_login">一併傳送使用者名稱和密碼</string>
     <string name="share_login_desc">任何擁有連結的人都能看到。</string>
+    <string name="login_note_108">應用程式網址中的使用者名稱和密碼：這類網站原本無法載入的部分現在可以正常使用，且密碼只會傳送給該網站。</string>
 </resources>

@@ -12,4 +12,5 @@
     <string name="share_add_scripts_desc">Un script puede leer y cambiar todo en este sitio, también con la sesión iniciada. Actívalo solo si confías en quien envió el enlace.</string>
     <string name="share_login">Enviar también el nombre de usuario y la contraseña</string>
     <string name="share_login_desc">Cualquiera que tenga el enlace puede leerlos.</string>
+    <string name="login_note_108">Nombre de usuario y contraseña en la dirección de una app: las partes de esos sitios que no se cargaban ahora funcionan, y la contraseña solo se envía a ese sitio.</string>
 </resources>

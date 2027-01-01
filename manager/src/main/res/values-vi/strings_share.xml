@@ -12,4 +12,5 @@
     <string name="share_add_scripts_desc">Tập lệnh có thể đọc và thay đổi mọi thứ trên trang này, kể cả khi bạn đã đăng nhập. Chỉ bật nếu bạn tin người gửi liên kết.</string>
     <string name="share_login">Gửi cả tên người dùng và mật khẩu</string>
     <string name="share_login_desc">Bất kỳ ai có đường liên kết đều đọc được.</string>
+    <string name="login_note_108">Tên người dùng và mật khẩu trong địa chỉ ứng dụng: những phần trước đây không tải được của các trang web này nay đã hoạt động, và mật khẩu chỉ được gửi đến trang web đó.</string>
 </resources>

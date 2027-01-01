@@ -12,4 +12,5 @@
     <string name="share_add_scripts_desc">Betik, oturumunuz açıkken bile bu sitedeki her şeyi okuyup değiştirebilir. Yalnızca bağlantıyı gönderene güveniyorsanız açın.</string>
     <string name="share_login">Kullanıcı adını ve şifreyi de gönder</string>
     <string name="share_login_desc">Bağlantıya sahip olan herkes bunları okuyabilir.</string>
+    <string name="login_note_108">Uygulama adresindeki kullanıcı adı ve parola: bu tür sitelerin yüklenmeyen bölümleri artık çalışıyor ve parola yalnızca o siteye gönderiliyor.</string>
 </resources>

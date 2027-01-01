@@ -12,4 +12,5 @@
     <string name="share_add_scripts_desc">Skrypt może czytać i zmieniać wszystko w tej witrynie, także gdy jesteś zalogowany. Włącz tylko, jeśli ufasz nadawcy linku.</string>
     <string name="share_login">Wyślij też nazwę użytkownika i hasło</string>
     <string name="share_login_desc">Każdy, kto ma link, może je odczytać.</string>
+    <string name="login_note_108">Nazwa użytkownika i hasło w adresie aplikacji: części takich witryn, które się nie wczytywały, teraz działają, a hasło jest wysyłane tylko do tej witryny.</string>
 </resources>
