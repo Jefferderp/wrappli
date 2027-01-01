@@ -213,7 +213,7 @@ internal fun ShareDialog(r: AppRecord, close: () -> Unit) {
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.share_text))
-                Text(if (withLogin) r.startUrl else ShareLink.withoutLogin(r.startUrl), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, maxLines = 4, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                Text("\u2066${if (withLogin) r.startUrl else ShareLink.withoutLogin(r.startUrl)}\u2069", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, maxLines = 4, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 if (ownPicture) Text(stringResource(R.string.share_icon))
                 if (hasLogin) ShareCheck(withLogin, stringResource(R.string.share_login), stringResource(R.string.share_login_desc), emptyList()) { withLogin = it }
                 if (scripts.isNotEmpty()) ShareCheck(withScripts, stringResource(R.string.share_scripts), stringResource(R.string.share_scripts_desc), scripts) { withScripts = it }
@@ -233,6 +233,6 @@ internal fun ShareCheck(on: Boolean, title: String, desc: String, addresses: Lis
             Text(title, style = MaterialTheme.typography.bodyLarge)
         }
         Text(desc, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        for (a in addresses) Text(a, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        for (a in addresses) Text("\u2066$a\u2069", Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
 }
