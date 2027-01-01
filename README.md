@@ -61,12 +61,12 @@ home-screen shortcut:
 - **Push notifications**: from sites that offer them, also while the app is closed
 - **Background playback**: sound keeps playing with the screen off, with lock screen controls
 - **Picture-in-picture**: a video you're watching continues in a small floating window
-- **Full-screen video**: turns with the video's shape, or as you hold the phone (from 0.1.14)
+- **Full-screen video**: turns with the video's shape, or as you hold the phone
 
 **Links and files**
 
-- **Link handling**: links to a site open in its app, and links to other sites can open in their own apps or in the browser, with exceptions you set (exceptions from 0.1.14)
-- **File handling**: apps of sites that open files, such as Photopea, can appear in Android's "Open with" (from 0.1.14)
+- **Link handling**: links to a site open in its app, and links to other sites can open in their own apps or in the browser, with exceptions you set
+- **File handling**: apps of sites that open files, such as Photopea, can appear in Android's "Open with"
 
 **Privacy and security**
 
@@ -132,7 +132,7 @@ extensions.
 - **APK**: download [`wrappli.apk`](https://github.com/arikw/wrappli/releases/latest/download/wrappli.apk) from the latest release.
 - **F-Droid**: planned.
 
-Android 9 or later (9 from 0.1.14, on trial), on phones, tablets and Android TV. No Google Play Services, no analytics, no telemetry: Wrappli only connects to
+Android 9 or later (9 on trial), on phones, tablets and Android TV. No Google Play Services, no analytics, no telemetry: Wrappli only connects to
 the sites you ask it to read, to what you turn on yourself (filter lists, extensions, notifications), to
 Wikidata when you look for a site by its name, to public icon collections (through jsDelivr) when you search them for an icon, and once a day to GitHub to see if there is a new Wrappli version (it
 sends nothing about you or your apps; turn it on or off under **Check for updates** in Wrappli's settings). Installed with
