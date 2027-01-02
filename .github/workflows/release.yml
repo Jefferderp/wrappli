@@ -30,7 +30,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Test stable release selection
+      - name: Test stable release selection and release notes
         run: python3 .github/test_next_release.py
       - id: next
         env:
@@ -54,6 +54,21 @@ jobs:
           grep -F "versionName = \"${UPSTREAM#v}\"" manager/build.gradle.kts
           grep -F 'CUSTOM FORK OF WRAPPLI — REDUCED SECURITY' README.md
           printf 'sha=%s\ntag=%s-fork.%s\n' "$(git rev-parse HEAD)" "$UPSTREAM" "$(git rev-list --count HEAD)" >> "$GITHUB_OUTPUT"
+
+  sync-notes:
+    if: github.repository == 'Jefferderp/wrappli' && github.ref == 'refs/heads/http-mic' && !inputs.maintenance_only
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Mirror edits to published upstream notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/next-release.py --sync-notes
 
   record-audit:
     needs: prepare
@@ -197,10 +212,11 @@ jobs:
         run: |
           set -euo pipefail
           (cd "$RUNNER_TEMP/release" && sha256sum -c SHA256SUMS)
+          python3 .github/next-release.py --notes "$UPSTREAM" > "$RUNNER_TEMP/notes.md"
           bash .github/merge-release.sh "$UPSTREAM"
           test "$(git rev-parse HEAD)" = "$SHA"
           test "$(gh api "repos/$GITHUB_REPOSITORY/branches/http-mic" --jq .commit.sha)" = "$GITHUB_SHA"
           git -c credential.helper='!gh auth git-credential' push origin HEAD:refs/heads/http-mic
           gh release create "$TAG" "$RUNNER_TEMP/release/wrappli.apk" "$RUNNER_TEMP/release/SHA256SUMS" \
             --repo "$GITHUB_REPOSITORY" --target "$SHA" --latest --title "Wrappli $TAG — unofficial fork, reduced security" \
-            --notes "**CUSTOM FORK — REDUCED SECURITY.** Rebuild existing web apps. Choose **Allow on every visit** to let an HTTP site use the microphone without repeated confirmation. Revoke under Site permissions. Network attackers can alter the page or intercept audio sent over HTTP. Prefer HTTPS. Same package (net.wzmn.wrappli), different signing key. Back up your manager and signing key before uninstalling official Wrappli. Based on https://github.com/arikw/wrappli/releases/tag/$UPSTREAM."
+            --notes-file "$RUNNER_TEMP/notes.md"

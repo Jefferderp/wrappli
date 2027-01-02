@@ -1,8 +1,10 @@
-"""Select one stable upstream release at a time; failed publications remain pending."""
+"""Select stable releases and mirror the exact upstream notes for each fork build."""
+import argparse
 import json
 import os
 import re
 import subprocess
+import sys
 from urllib.request import Request, urlopen
 
 START = '2026-12-25T21:59:58Z'  # upstream v0.1.14-beta.1
@@ -21,6 +23,33 @@ def releases(repo):
         if len(rows) < 100:
             break
         page += 1
+
+
+def release_notes(upstream, tag):
+    for row in upstream:
+        if row['tag_name'] == tag:
+            return (row['body'] or '').encode('utf-8')
+    raise ValueError(f'No published upstream release for {tag}')
+
+
+def note_updates(upstream, fork):
+    notes = {r['tag_name']: r['body'] or '' for r in upstream}
+    for build in fork:
+        base, sep, number = build['tag_name'].rpartition('-fork.')
+        if sep and number.isdecimal() and base in notes and (build['body'] or '') != notes[base]:
+            yield build, notes[base]
+
+
+def sync_notes(upstream, fork):
+    for build, body in note_updates(upstream, fork):
+        path = f"repos/Jefferderp/wrappli/releases/{build['id']}"
+        result = subprocess.check_output(
+            ['gh', 'api', '--method', 'PATCH', path, '--input', '-'],
+            input=json.dumps({'body': body}).encode(), timeout=60)
+        updated = json.loads(result)
+        if updated['tag_name'] != build['tag_name'] or (updated['body'] or '') != body:
+            raise ValueError(f'Unexpected release returned by {path}')
+        print('Updated notes for release', build['id'])
 
 
 def pending(upstream, fork):
@@ -61,8 +90,19 @@ def fork_update(upstream, fork, build):
 
 
 if __name__ == '__main__':
-    upstream = releases('arikw/wrappli')
+    parser = argparse.ArgumentParser()
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--notes', metavar='UPSTREAM_TAG')
+    mode.add_argument('--sync-notes', action='store_true')
+    args = parser.parse_args()
+    upstream = list(releases('arikw/wrappli'))
+    if args.notes is not None:
+        sys.stdout.buffer.write(release_notes(upstream, args.notes))
+        sys.exit(0)
     fork = list(releases('Jefferderp/wrappli'))
+    if args.sync_notes:
+        sync_notes(upstream, fork)
+        sys.exit(0)
     manual_update = os.getenv('FORK_UPDATE') == 'true'
     if manual_update:
         build = int(subprocess.check_output(['git', 'rev-list', '--count', 'HEAD']))

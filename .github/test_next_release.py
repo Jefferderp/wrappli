@@ -1,7 +1,9 @@
 """Offline regression tests for the release workflow's selection policy."""
+import json
 import runpy
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 selector = runpy.run_path(str(Path(__file__).with_name('next-release.py')))
 pending = selector['pending']
@@ -14,6 +16,40 @@ def release(tag, number=1, prerelease=False):
 
 
 class ReleasePolicy(unittest.TestCase):
+    def test_publish_exact_bytes_or_fail_if_base_disappears(self):
+        text = '### Changes\r\n→ icons  \r\n\r\n'
+        rows = [dict(release('v1.1.0'), body=None), dict(release('v1.0.0'), body=text)]
+        notes = selector['release_notes']
+        self.assertEqual(notes(rows, 'v1.0.0'), text.encode())
+        self.assertEqual(notes(rows, 'v1.1.0'), b'')
+        with self.assertRaises(ValueError):
+            notes(rows, 'v1.0.1')
+
+    def test_sync_only_patches_body_and_checks_response(self):
+        old = dict(release('v1.0.0-fork.30', 42), body='outdated')
+        source = dict(release('v1.0.0'), body='line one\nline two')
+        with patch('subprocess.check_output', return_value=json.dumps(old)) as api:
+            with self.assertRaises(ValueError):
+                selector['sync_notes']([source], [old])
+            self.assertEqual(api.call_args.args[0], ['gh', 'api', '--method', 'PATCH',
+                             'repos/Jefferderp/wrappli/releases/42', '--input', '-'])
+            self.assertEqual(json.loads(api.call_args.kwargs['input']), {'body': source['body']})
+
+    def test_exact_notes_for_stable_and_legacy_builds(self):
+        stable = '### New\r\n\r\n- **Icons** → `$(example)`  \r\n\r\n'
+        beta = 'Old preview, edited later.'
+        rows = [dict(release('v1.1.0'), body='newer'),
+                dict(release('v1.0.0'), body=stable),
+                dict(release('v1.0.0-beta.1', prerelease=True), body=beta)]
+        builds = [dict(release(tag, i), body='old') for i, tag in enumerate([
+            'v1.0.0-fork.3', 'v1.0.0-beta.1-fork.2', 'v1.0.0-beta.1-fork.1',
+            'v0.9.0-fork.0', 'unrelated'])]
+        updates = list(selector['note_updates'](rows, builds))
+        self.assertEqual(updates, [(builds[0], stable), (builds[1], beta), (builds[2], beta)])
+        for build, body in updates:
+            build['body'] = body
+        self.assertEqual(list(selector['note_updates'](rows, builds)), [])
+
     def test_skip_previews_before_checking_assets(self):
         for tag, flag in [('v1.0.0', True), ('v1.0.0-alpha.1', False),
                           ('v1.0.0-beta.1', False), ('v1.0.0-rc.1', False)]:
