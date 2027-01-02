@@ -1133,8 +1133,8 @@ open class MainActivity : Activity(), PageFeatures {
             problems.onSslError(view, handler, error, pageHost, requestedHost)
 
         override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
-            if (view === web) httpMic?.reset()
             pageHost = url?.let { Uri.parse(it).host }
+            if (view === web) httpMic?.reset()
             if (view === web) loginWatch.onPageStarted()
             if (view === web) mediaWatch.onPageStarted(media)
             // Back on this site: its next sign-in may be asked about again.
